@@ -327,7 +327,7 @@ async function resolveExternalLinks(findings, docsRoot) {
   findings.categories['3_external_links'] = cat3.filter(f => f.status !== 'exists');
 }
 
-export function buildHtmlAudit(findings) {
+export function buildHtmlAudit(findings, opts = {}) {
   const now = new Date().toISOString().split('T')[0];
   const total = findings.summary.total;
 
@@ -366,7 +366,7 @@ export function buildHtmlAudit(findings) {
 </head>
 <body>
 
-<article data-doc-type="audit" data-epic="v0.0-docs-html-primitives" data-status="active">
+  <article data-doc-type="audit" data-epic="${opts.epic || 'audits'}" data-status="active">
 
 <header>
   <h1>Doc Drift Audit — ${now}</h1>
@@ -433,7 +433,7 @@ if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith
   printFindings(findings);
 
   if (opts.auditOutput) {
-    const html = buildHtmlAudit(findings);
+    const html = buildHtmlAudit(findings, opts);
     await mkdir(dirname(resolve(opts.auditOutput)), { recursive: true });
     await writeFile(resolve(opts.auditOutput), html, 'utf-8');
     console.log(`\nAudit written to: ${opts.auditOutput}`);
