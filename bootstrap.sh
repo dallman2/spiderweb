@@ -47,6 +47,9 @@ cp "$SCRIPT_DIR/Docs/css/docs-schema.js"     "$TARGET/Docs/css/"
 echo "Copying scripts..."
 cp "$SCRIPT_DIR/Docs/scripts/"*.mjs   "$TARGET/Docs/scripts/"
 cp "$SCRIPT_DIR/Docs/scripts/"*.test.ts "$TARGET/Docs/scripts/"
+cp "$SCRIPT_DIR/Docs/scripts/package.json" "$TARGET/Docs/scripts/"
+cp "$SCRIPT_DIR/Docs/scripts/vitest.config.ts" "$TARGET/Docs/scripts/"
+cp "$SCRIPT_DIR/Docs/scripts/tsconfig.json" "$TARGET/Docs/scripts/"
 
 # ── Copy templates ──────────────────────────────────────────────────
 
@@ -67,26 +70,9 @@ done
 
 cp "$SCRIPT_DIR/.opencode/rules/"*.md "$TARGET/.opencode/rules/"
 
-# ── Set up scripts package.json ─────────────────────────────────────
+# ── Install script dependencies ─────────────────────────────────────
 
-echo "Setting up script dependencies..."
-SCRIPT_PKG="$TARGET/Docs/scripts/package.json"
-if [ ! -f "$SCRIPT_PKG" ]; then
-  cat > "$SCRIPT_PKG" << 'PKGJSON'
-{
-  "name": "spiderweb-scripts",
-  "private": true,
-  "type": "module",
-  "dependencies": {
-    "linkedom": "^0.18.0",
-    "markdown-it": "^14.0.0"
-  }
-}
-PKGJSON
-  echo "  Created $SCRIPT_PKG"
-fi
-
-# Install dependencies if npm exists
+echo "Installing script dependencies..."
 if command -v npm >/dev/null 2>&1; then
   (cd "$TARGET/Docs/scripts" && npm install --silent) || echo "  Warning: npm install failed — scripts won't work until dependencies are installed"
   echo "  Installed dependencies"
@@ -372,7 +358,7 @@ if [ -f "$AGENTS" ]; then
   echo "" >> "$AGENTS"
   echo "## Spiderweb Docs System" >> "$AGENTS"
   echo "" >> "$AGENTS"
-  echo "This repo uses [Spiderweb](https://github.com/your-org/spiderweb) for HTML-based documentation. The docs tree is in \`Docs/\`. Agents can query open tasks, scaffold sprints, mark work complete, validate doc health, and detect drift between docs and code." >> "$AGENTS"
+  echo "This repo uses [Spiderweb](https://github.com/dallman2/spiderweb) for HTML-based documentation. The docs tree is in \`Docs/\`. Agents can query open tasks, scaffold sprints, mark work complete, validate doc health, and detect drift between docs and code." >> "$AGENTS"
   echo "" >> "$AGENTS"
   echo "Key scripts:" >> "$AGENTS"
   echo "- \`node Docs/scripts/query-open-tasks.mjs\` — list all open tasks" >> "$AGENTS"

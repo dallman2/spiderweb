@@ -17,7 +17,7 @@ Clone spiderweb as a peer to the repo you want to add docs to:
 
 ```bash
 cd ~/repos
-git clone https://github.com/your-org/spiderweb.git
+git clone https://github.com/dallman2/spiderweb.git
 cd my-project
 ```
 
