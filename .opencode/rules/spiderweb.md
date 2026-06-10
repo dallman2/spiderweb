@@ -3,6 +3,7 @@
 When a repository has `Docs/css/docs-base.css` and `Docs/scripts/serve.mjs` present at its root, the following spiderweb agent skills are available:
 
 - `spiderweb` — System overview, directory layout, script index, skill map
+- `spiderweb-bootstrap` — Initialize the Docs/ tree in a target repo (one-command setup)
 - `spiderweb-query` — Report open tasks across all epics/phases/sprints
 - `spiderweb-validate` — Validate doc schema, links, breadcrumbs, epic directories
 - `spiderweb-scaffold` — Create epics, phases, sprints, tasks from templates

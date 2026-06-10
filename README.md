@@ -1,83 +1,130 @@
 # Spiderweb
 
-HTML-based documentation planning system for AI agents.
+HTML-based documentation planning system for AI agents. Semantic `data-*` attributes make docs queryable by scripts. Agents read open tasks, scaffold epics/sprints, mark work complete, validate integrity, and detect drift — all through deterministic tooling.
 
-## What It Does
+## Quick Start
 
-Spiderweb replaces markdown docs with semantically meaningful HTML that both humans and AI agents can work with. Agents query open tasks, scaffold new epics/sprints, mark work complete, validate doc integrity, and detect drift between docs and code — all via deterministic scripts.
+### I want to add Spiderweb docs to my project
 
-## Prerequisites
+**Use your AI agent** (OpenCode, Claude Code, etc.) — the `spiderweb-bootstrap` skill handles everything:
 
-- **Node.js 20+** (for the scripts)
-- **npm** (for `linkedom` and `markdown-it` dependencies in `Docs/scripts/`)
+> *"Bootstrap spiderweb docs into my repo"*
 
-## Installation
+Your agent will clone spiderweb, run `bootstrap.sh`, and walk you through next steps. No manual commands needed.
 
-Clone spiderweb as a peer to the repo you want to add docs to:
+**Or do it manually** (if you're not using an agent):
 
 ```bash
 cd ~/repos
 git clone https://github.com/dallman2/spiderweb.git
 cd my-project
-```
-
-## Usage
-
-### Bootstrap Docs Into a Repo
-
-From the target repo's root:
-
-```bash
 ../spiderweb/bootstrap.sh .
 ```
 
-This creates a full `Docs/` tree with CSS, scripts, templates, and a first epic with a sprint ready to populate.
-
-### Browse Docs
+Either way, bootstrap creates a complete `Docs/` tree with scripts, templates, styles, and a pre-populated first epic. Then:
 
 ```bash
-node Docs/scripts/serve.mjs
+node Docs/scripts/serve.mjs               # browse http://localhost:4040
+node Docs/scripts/query-open-tasks.mjs    # see what's open
 ```
 
-Open `http://localhost:4040` in your browser. Navigate the hierarchy.
+### My project already has Docs/ (already bootstrapped)
 
-### Customize the Look
-
-The design tokens are in `Docs/css/design-tokens.css`. Replace this file to change colors, fonts, and spacing. The base styles in `docs-base.css` load from it via `@import` and never need editing.
-
-```css
-/* Example: override just the primary color */
-:root {
-  --primary: #2563eb;
-}
+```bash
+node Docs/scripts/query-open-tasks.mjs   # list all open work
+node Docs/scripts/serve.mjs               # browse at http://localhost:4040
+node Docs/scripts/validate-docs.mjs       # check doc health
 ```
 
-### How Agents Use It
+### What `bootstrap.sh` actually does
 
-Agents (OpenCode, Claude Code, etc.) read the `AGENTS.md` file for full instructions, or load the spiderweb skills (OpenCode only) for targeted workflows:
+| Step | What happens |
+|------|-------------|
+| 1 | Creates `Docs/` directory tree (css, scripts, templates, epics, architecture, audits, references, playbooks) |
+| 2 | Copies CSS: design tokens, base styles, print styles, schema |
+| 3 | Copies all 8 standalone ESM scripts + vitest suites |
+| 4 | Copies all 8 HTML boilerplate templates |
+| 5 | Copies agent skills and rules into `.opencode/` |
+| 6 | Runs `npm install` in `Docs/scripts/` for `linkedom` dependency |
+| 7 | Auto-detects project name from `package.json` (or directory name) |
+| 8 | Creates first epic (`v0.0-baseline`) with a pre-populated Sprint 0 (architecture, audit, planning tasks) |
+| 9 | Generates index pages at root, epic, and phase levels |
+| 10 | Appends a Spiderweb section to `AGENTS.md` so agents discover the docs system |
 
-- **What's undone?** → runs `query-open-tasks.mjs`
-- **Create new sprint** → copies template, updates attrs, runs `generate-index.mjs`
-- **Mark task done** → pipes JSON manifest to `mark-tasks-complete.mjs`
-- **Check validity** → runs `validate-docs.mjs`
-- **Detect drift** → runs `check-doc-drift.mjs`
-- **Show docs** → runs `serve.mjs`
+## Prerequisites
+
+- **Node.js 20+** and **npm**
 
 ## Directory Layout
 
 ```
 spiderweb/
-  AGENTS.md           Agent instructions (read by any AI tool)
+  bootstrap.sh        One-command Docs/ initializer for any target repo
+  AGENTS.md           Full agent instructions (read by any AI tool)
   README.md           You are here
-  bootstrap.sh        Creates Docs/ in any target repo
   .opencode/
-    skills/           7 OpenCode skill files
+    skills/           8 OpenCode skill files
     rules/            1 OpenCode rule file
   Docs/
-    css/              Design tokens + base styles + schema
+    css/              Design tokens + base styles + print styles + schema
     scripts/          8 standalone ESM scripts
     templates/        8 HTML boilerplate templates
 ```
+
+After bootstrapping, the target repo gets:
+
+```
+my-project/
+  Docs/
+    css/              design-tokens.css, docs-base.css, docs-print.css, docs-schema.js
+    scripts/          8 .mjs scripts + package.json
+    templates/        8 HTML boilerplate files
+    epics/<epic>/     Epic overviews, backlogs, risk registries, phases, sprints
+    architecture/     System architecture docs
+    audits/           Audit reports
+    references/       External references
+     playbooks/       Intent-based e2e test documents
+     index.html       Auto-generated root index
+  .opencode/
+    skills/           Spiderweb skill files
+    rules/            Spiderweb rule file
+  AGENTS.md           Appended with Spiderweb docs section
+```
+
+## For Humans
+
+### Browse the docs
+
+```bash
+node Docs/scripts/serve.mjs
+```
+
+Open `http://localhost:4040`. Navigation is hierarchical: epic → phase → sprint → tasks.
+
+### Customize the look
+
+Replace `Docs/css/design-tokens.css` to change colors, fonts, and spacing. The base styles load from it via `@import`.
+
+```css
+:root {
+  --primary: #2563eb;
+}
+```
+
+## For AI Agents
+
+Agents (OpenCode, Claude Code, etc.) read `AGENTS.md` for full instructions, or load spiderweb skills (OpenCode) for targeted workflows:
+
+| Script | What it does |
+|--------|-------------|
+| `query-open-tasks.mjs` | List all unchecked tasks grouped by epic/phase/sprint |
+| `validate-docs.mjs` | Check schema conformance, links, breadcrumbs |
+| `generate-index.mjs` | Regenerate all index.html pages |
+| `mark-tasks-complete.mjs` | Flip task checkboxes via JSON manifest |
+| `check-doc-drift.mjs` | Cross-reference `data-files` against filesystem |
+| `populate-data-files.mjs` | Extract file paths from task prose into `data-files` attributes |
+| `serve.mjs` | Static file server on localhost:4040 |
+| `convert-md-to-html.mjs` | One-time markdown → HTML migration |
 
 ## Customizing for Your Repo
 

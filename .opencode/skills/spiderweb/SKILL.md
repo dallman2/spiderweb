@@ -73,6 +73,7 @@ Based on user intent, load the appropriate skill:
 
 | Intent | Skill to load |
 |--------|---------------|
+| "Bootstrap docs into my repo" or "Set up spiderweb" | `spiderweb-bootstrap` |
 | "What work is undone?" or "Show me open tasks" | `spiderweb-query` |
 | "Create a new epic/sprint" or "Scaffold X" | `spiderweb-scaffold` |
 | "Mark task X done" or "Task N.M is complete" | `spiderweb-update` |
