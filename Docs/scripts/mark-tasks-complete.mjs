@@ -6,6 +6,7 @@
 //   node Docs/scripts/mark-tasks-complete.mjs --uncheck  (to reverse)
 
 import { parseHTML } from 'linkedom';
+import { isTaskSettled } from '../css/docs-schema.js';
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -71,9 +72,10 @@ export async function markTasks(manifest, opts = {}) {
 
     // If all tasks are now complete, update sprint status
     if (!uncheck) {
-      const allTasks = article.querySelectorAll('li[data-task-id] input[type="checkbox"]');
-      const allChecked = [...allTasks].every(cb => cb.hasAttribute('checked'));
-      if (allChecked && allTasks.length > 0) {
+      // Settled = checked, or struck with <del> (retired by decision) — see isTaskSettled.
+      const allTasks = [...article.querySelectorAll('li[data-task-id]')].filter(li => li.querySelector('input[type="checkbox"]'));
+      const allSettled = allTasks.every(isTaskSettled);
+      if (allSettled && allTasks.length > 0) {
         article.setAttribute('data-status', 'completed');
         results.push({ doc: docRel, status: 'sprint_completed' });
       }

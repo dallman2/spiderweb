@@ -69,7 +69,7 @@ The `doc` path is relative to `Docs/`.
 
 ## Auto-Completion Logic
 
-The script checks: if ALL `<li data-task-id>` items in the sprint have `checked` checkboxes → sets `data-status="completed"` on the sprint `<article>`.
+The script checks: if ALL `<li data-task-id>` items in the sprint are settled (checkbox `checked`, or task text struck with `<del>` because a decision retired it) → sets `data-status="completed"` on the sprint `<article>`.
 
 The `generate-index.mjs` script then cascades this: if all sprints in a phase are completed → phase is completed; if all phases in an epic are completed → epic is completed.
 

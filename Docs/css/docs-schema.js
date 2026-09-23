@@ -21,6 +21,24 @@ export const DOC_TYPES = {
 
 export const STATUS_VALUES = ['active', 'completed', 'planned', 'blocked', 'backlog', 'draft'];
 
+// Doc types whose task checkboxes are re-run on every execution (a playbook's steps),
+// so an unticked box is the next run's step, not unfinished work.
+export const CHECKLIST_DOC_TYPES = ['playbook'];
+
+/**
+ * A task is settled when it is done (checkbox ticked) or retired: its text is struck
+ * with <del> because a decision dropped or replaced it. A settled task is not owed work.
+ * Used by validate-docs (completed ⇒ all tasks settled), mark-tasks-complete (auto-complete
+ * when all tasks are settled) and query-open-tasks (retired tasks are not open).
+ *
+ * @param {Element} li — an li[data-task-id]
+ * @returns {boolean}
+ */
+export function isTaskSettled(li) {
+  const checkbox = li.querySelector('input[type="checkbox"]');
+  return Boolean(checkbox?.hasAttribute('checked')) || Boolean(li.querySelector('del'));
+}
+
 // Required data-* attributes on the root <article> element for each doc type
 export const REQUIRED_ATTRS = {
   'sprint-plan': ['data-doc-type', 'data-epic', 'data-phase', 'data-sprint', 'data-status'],
@@ -113,6 +131,18 @@ export function validateDocType(article) {
       if (!checkbox) {
         violations.push(`Task li[data-task-id="${taskId}"] is missing <input type="checkbox">`);
       }
+    }
+  }
+
+  // A doc that says it is completed must not have unsettled tasks: either the work is
+  // done (tick it), was retired by a decision (strike it with <del>), or the doc is not
+  // completed. Otherwise the status claims more than the doc shows.
+  if (status === 'completed' && !CHECKLIST_DOC_TYPES.includes(docType)) {
+    const unsettled = [...article.querySelectorAll('li[data-task-id]')]
+      .filter(li => li.querySelector('input[type="checkbox"]') && !isTaskSettled(li));
+    if (unsettled.length > 0) {
+      const ids = unsettled.map(li => li.getAttribute('data-task-id')).join(', ');
+      violations.push(`data-status is "completed" but ${unsettled.length} task(s) are neither checked nor struck with <del>: ${ids}`);
     }
   }
 

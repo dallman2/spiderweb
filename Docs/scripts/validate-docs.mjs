@@ -120,5 +120,6 @@ const verbose = process.argv.includes('--verbose');
 
 if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('validate-docs.mjs')) {
   const { violations } = await validateDocs({ verbose });
-  process.exit(violations.length > 0 ? 1 : 0);
+  // exitCode, not process.exit(): exit() can cut off buffered stdout when output is piped.
+  process.exitCode = violations.length > 0 ? 1 : 0;
 }

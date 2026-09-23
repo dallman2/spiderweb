@@ -86,3 +86,48 @@ describe('validateDocs', () => {
     expect(filesChecked).toBe(3);
   });
 });
+
+describe('validateDocs: completed means every task is settled', () => {
+  let dir: string;
+  const sprint = (status: string, tasks: string, docType = 'sprint-plan') => `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>S</title></head><body>
+<article data-doc-type="${docType}" data-epic="v1.0" data-phase="0" data-sprint="0" data-status="${status}" data-playbook-name="p">
+<header><h1>S</h1></header>
+<section id="objective"><h2>O</h2></section><section id="execution-plan"><h2>E</h2><ol>${tasks}</ol></section>
+<section id="verification"><h2>V</h2></section><section id="steps"><h2>St</h2></section>
+</article><nav class="breadcrumb" aria-label="Breadcrumb"></nav></body></html>`;
+  const done = '<li data-task-id="1.1"><input type="checkbox" checked><div>done</div></li>';
+  const open = '<li data-task-id="1.2"><input type="checkbox"><div>open</div></li>';
+  const struck = '<li data-task-id="1.3"><input type="checkbox"><div><del>retired</del> — superseded by 2.1</div></li>';
+
+  beforeAll(async () => {
+    dir = await mkdtemp(join(tmpdir(), 'validate-settled-'));
+    await ensureDir(resolve(dir, 'epics/v1.0'));
+    await writeFile(resolve(dir, 'completed-open.html'), sprint('completed', done + open));
+    await writeFile(resolve(dir, 'completed-struck.html'), sprint('completed', done + struck));
+    await writeFile(resolve(dir, 'active-open.html'), sprint('active', done + open));
+    await writeFile(resolve(dir, 'playbook-open.html'), sprint('completed', open, 'playbook'));
+  });
+
+  afterAll(async () => {
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  const violationsFor = async (file: string) =>
+    (await validateDocs({ docsRoot: dir })).violations.filter(v => v.file === file).map(v => v.violation);
+
+  it('flags a completed doc with an unchecked, unstruck task, naming it', async () => {
+    const v = await violationsFor('completed-open.html');
+    expect(v).toHaveLength(1);
+    expect(v[0]).toContain('1.2');
+  });
+
+  it('accepts a completed doc whose open task is struck with <del>', async () => {
+    expect(await violationsFor('completed-struck.html')).toEqual([]);
+  });
+
+  it('leaves docs that are not completed alone, and exempts playbook checklists', async () => {
+    expect(await violationsFor('active-open.html')).toEqual([]);
+    expect(await violationsFor('playbook-open.html')).toEqual([]);
+  });
+});

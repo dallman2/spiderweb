@@ -3,6 +3,7 @@
 // Usage: node Docs/scripts/query-open-tasks.mjs [--epic <name>] [--phase <num>]
 
 import { parseHTML } from 'linkedom';
+import { isTaskSettled } from '../css/docs-schema.js';
 import { readFile } from 'node:fs/promises';
 import { resolve, relative, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -54,7 +55,8 @@ export async function queryOpenTasks(opts = {}) {
     const taskItems = document.querySelectorAll('li[data-task-id]');
     for (const li of taskItems) {
       const checkbox = li.querySelector('input[type="checkbox"]');
-      if (!checkbox || checkbox.hasAttribute('checked')) continue;
+      // A task struck with <del> was retired by a decision; it is not open work.
+      if (!checkbox || isTaskSettled(li)) continue;
 
       const taskId = li.getAttribute('data-task-id');
       const strongEl = li.querySelector('strong');
