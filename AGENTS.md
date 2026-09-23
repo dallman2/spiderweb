@@ -33,7 +33,8 @@ node Docs/scripts/<name>.mjs [flags]
 | `mark-tasks-complete.mjs` | Flip task checkboxes via JSON manifest, auto-set `data-status` on completion |
 | `check-doc-drift.mjs` | Cross-reference `data-files` attributes against filesystem; validate test commands |
 | `populate-data-files.mjs` | Extract file paths from task prose into `data-files` attributes |
-| `serve.mjs` | Static file server for Docs/ on localhost:4040 |
+| `serve.mjs` | File server for Docs/ on localhost:4040, with read-time navigation (see below) |
+| `docs-graph.mjs` | The link graph (every doc's metadata and outbound links), built on demand; `--stats` reports unlisted and unreached docs |
 | `convert-md-to-html.mjs` | One-time markdown-to-HTML migration (requires `markdown-it`) |
 
 ## data-* Attribute Taxonomy
@@ -49,6 +50,8 @@ Every HTML doc has an `<article>` root with `data-*` attributes that make it mac
 | `data-status` | Completion state | `planned`, `active`, `completed`, `blocked` |
 | `data-task-id` | Task identifier | `1.1`, `2.3` |
 | `data-files` | Affected file paths (space-separated) | `apps/backend/src/server.ts Docs/scripts/serve.mjs` |
+
+**Navigation is derived, not maintained.** `serve.mjs` builds the link graph live (`/_derived/docs-graph.json`) and injects `css/docs-links.js` into every page. That script shows, under the page's `<article>`: on an index, every doc or directory there that the index doesn't link; on any page, everything that links to it; on a sprint doc, its sprint-mates (same `data-epic`, `data-phase` and `data-sprint`). A directory with no `index.html` gets a generated listing. So a new doc needs no index edits to be found. Link from the new doc to what it is about (a retrospective to its sprint plan), and give satellite docs their sprint's `data-*` attributes. Nothing derived is written to disk.
 
 **Completed means settled.** A doc with `data-status="completed"` must have every `li[data-task-id]` either checked (done) or its text struck with `<del>` (retired by a decision, ideally with a one-line reason and pointer after the `</del>`). `validate-docs.mjs` flags anything else, `mark-tasks-complete.mjs` auto-completes a sprint once all tasks are settled, and `query-open-tasks.mjs` does not list struck tasks. `playbook` docs are exempt: their checkboxes are re-run each time.
 

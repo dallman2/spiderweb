@@ -4,6 +4,8 @@ import { resolve, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createServer } from 'node:http';
 import http from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { serve } from './serve.mjs';
 
 let tmpDir: string;
 let port: number;
@@ -154,5 +156,67 @@ describe('serve', () => {
   it('serve function can be imported without starting', async () => {
     const mod = await import('./serve.mjs');
     expect(typeof mod.serve).toBe('function');
+  });
+});
+
+describe('serve (real server): read-time navigation', () => {
+  let root: string;
+  let server: ReturnType<typeof serve>;
+  let base: string;
+
+  beforeAll(async () => {
+    root = await mkdtemp(join(tmpdir(), 'serve-real-'));
+    await ensureDir(resolve(root, 'epics/v1/phase-0'));
+    await ensureDir(resolve(root, 'audits'));
+    await writeFile(resolve(root, 'index.html'), '<!DOCTYPE html><html><body><article data-doc-type="root-index"><a href="audits/">a</a></article></body></html>');
+    await writeFile(resolve(root, 'audits/audit-a.html'), '<!DOCTYPE html><html><head><title>Audit A</title></head><body><article data-doc-type="audit" data-status="completed"></article></body></html>');
+    await writeFile(resolve(root, 'secret.txt'), 'x');
+    server = serve({ port: 0, docsRoot: resolve(root, 'epics/..') });
+    await new Promise<void>(r => server.listening ? r() : server.once('listening', () => r()));
+    base = `http://localhost:${(server.address() as AddressInfo).port}`;
+  });
+
+  afterAll(async () => {
+    await new Promise<void>(r => server.close(() => r()));
+    await rm(root, { recursive: true, force: true });
+  });
+
+  it('serves the link graph', async () => {
+    const res = await httpGet(`${base}/_derived/docs-graph.json`);
+    expect(res.status).toBe(200);
+    const graph = JSON.parse(res.body);
+    expect(graph.docs['index.html'].links).toEqual(['audits/index.html']);
+    expect(graph.docs['audits/audit-a.html']).toMatchObject({ title: 'Audit A', status: 'completed' });
+  });
+
+  it('injects the navigation script into HTML pages, once, and not into other files', async () => {
+    const page = await httpGet(`${base}/`);
+    expect(page.body.match(/\/css\/docs-links\.js/g)).toHaveLength(1);
+    expect(page.body.indexOf('docs-links.js')).toBeLessThan(page.body.indexOf('</body>'));
+    expect((await httpGet(`${base}/secret.txt`)).body).toBe('x');
+  });
+
+  it('generates a listing for a directory with no index.html', async () => {
+    const res = await httpGet(`${base}/audits/`);
+    expect(res.status).toBe(200);
+    expect(res.body).toContain('<a href="audit-a.html">Audit A</a>');
+    expect(res.body).toContain('data-generated="true"');
+    // An explicit link to the missing index.html gets the same listing.
+    expect((await httpGet(`${base}/audits/index.html`)).body).toContain('Audit A');
+  });
+
+  it('redirects a directory URL to its trailing-slash form so relative links resolve', async () => {
+    const res = await httpGet(`${base}/audits`);
+    expect(res.status).toBe(301);
+    expect(res.headers.location).toBe('/audits/');
+  });
+
+  it('refuses paths outside the docs root', async () => {
+    const res = await new Promise<{ status: number }>((ok, fail) => {
+      const req = http.request({ host: 'localhost', port: (server.address() as AddressInfo).port, path: '/../../etc/passwd' }, r => { r.resume(); ok({ status: r.statusCode || 0 }); });
+      req.on('error', fail);
+      req.end();
+    });
+    expect([403, 404]).toContain(res.status);
   });
 });

@@ -41,6 +41,7 @@ cp "$SCRIPT_DIR/Docs/css/design-tokens.css" "$TARGET/Docs/css/"
 cp "$SCRIPT_DIR/Docs/css/docs-base.css"      "$TARGET/Docs/css/"
 cp "$SCRIPT_DIR/Docs/css/docs-print.css"     "$TARGET/Docs/css/"
 cp "$SCRIPT_DIR/Docs/css/docs-schema.js"     "$TARGET/Docs/css/"
+cp "$SCRIPT_DIR/Docs/css/docs-links.js"      "$TARGET/Docs/css/"
 
 # ── Copy scripts ────────────────────────────────────────────────────
 

@@ -59,7 +59,8 @@ Every sprint plan is the core work unit. Each sprint contains numbered task item
 | `mark-tasks-complete.mjs` | Flip task checkboxes | After completing code work |
 | `check-doc-drift.mjs` | Cross-reference data-files against filesystem | "Has code diverged from docs?" |
 | `populate-data-files.mjs` | Extract file paths from task prose | After writing new tasks |
-| `serve.mjs` | Static file server on localhost:4040 | "Show me the docs" |
+| `serve.mjs` | File server on localhost:4040 with read-time navigation: unlisted docs, backlinks, sprint-mates | "Show me the docs" |
+| `docs-graph.mjs` | Link graph of Docs/; `--stats` counts unlisted and unreached docs | "What isn't linked anywhere?" |
 | `convert-md-to-html.mjs` | One-time markdown → HTML migration | Bootstrapping from legacy docs |
 
 All scripts are standalone Node.js ESM. Run with:
