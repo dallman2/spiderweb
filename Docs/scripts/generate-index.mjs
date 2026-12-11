@@ -147,7 +147,9 @@ async function discoverTree(docsRoot) {
     }
   }
 
-  return { epics, architectures, audits, references };
+  const conventions = topEntries.some(e => e.isFile() && e.name === 'conventions.html');
+
+  return { epics, architectures, audits, references, conventions };
 }
 
 function buildRootIndex(tree, title) {
@@ -202,7 +204,12 @@ function buildRootIndex(tree, title) {
   <h2>References</h2>
   <ul>${refHtml || '<li>None</li>'}</ul>
 </section>
-</article>
+${tree.conventions ? `
+<section>
+  <h2>Conventions</h2>
+  <p><a href="conventions.html">Conventions</a>: low-stakes preferences for how work is done in this repo.</p>
+</section>
+` : ''}</article>
 <nav class="breadcrumb" aria-label="Breadcrumb">
   <span aria-current="page">Docs Home</span>
 </nav>

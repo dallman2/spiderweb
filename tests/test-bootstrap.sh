@@ -31,6 +31,7 @@ lacks .claude
 lacks CLAUDE.md
 contains AGENTS.md 'Spiderweb section appended by bootstrap.sh'
 has Docs/epics/baseline/phase-0/sprint-0-bootstrap/sprint.html
+has Docs/conventions.html
 
 # claude: skills in .claude/skills (bootstrap skill left behind), CLAUDE.md imports AGENTS.md.
 run claude 'rm AGENTS.md'
@@ -39,13 +40,17 @@ lacks .claude/skills/spiderweb-bootstrap
 lacks .opencode
 contains AGENTS.md 'Spiderweb section added by bootstrap.sh'
 count CLAUDE.md '@AGENTS.md' 1
+contains AGENTS.md 'No agent memory'
+contains .claude/settings.json '"autoMemoryEnabled": false'
 # Re-running adds nothing twice.
 sh "$ROOT/bootstrap.sh" --agent claude "$P" > "$WORK/claude-rerun.log" 2>&1 || fail "re-run exited non-zero"
 count AGENTS.md '<!-- Spiderweb section added by bootstrap.sh -->' 1
 count CLAUDE.md '@AGENTS.md' 1
 
 # both: one copy of the skills (in .claude/skills, which OpenCode also reads), plus the OpenCode rule.
-run both 'eval printf "# Existing instructions\n" > CLAUDE.md'
+run both 'eval printf "# Existing instructions\n" > CLAUDE.md; mkdir -p .claude; printf "{\"permissions\": {\"allow\": [\"Bash(ls)\"]}}" > .claude/settings.json'
+contains .claude/settings.json '"autoMemoryEnabled": false'
+contains .claude/settings.json 'Bash(ls)'
 has .claude/skills/spiderweb/SKILL.md
 lacks .opencode/skills
 has .opencode/rules/spiderweb.md

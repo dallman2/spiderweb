@@ -17,6 +17,7 @@ export const DOC_TYPES = {
   ROOT_INDEX: 'root-index',
   PLAYBOOK: 'playbook',
   PLAYBOOK_INDEX: 'playbook-index',
+  CONVENTIONS: 'conventions',
 };
 
 export const STATUS_VALUES = ['active', 'completed', 'planned', 'blocked', 'backlog', 'draft'];
@@ -54,6 +55,7 @@ export const REQUIRED_ATTRS = {
   'root-index': ['data-doc-type'],
   'playbook': ['data-doc-type', 'data-playbook-name', 'data-status'],
   'playbook-index': ['data-doc-type', 'data-status'],
+  'conventions': ['data-doc-type'],
 };
 
 // Required <section id="..."> elements for each doc type
@@ -71,6 +73,7 @@ export const REQUIRED_SECTIONS = {
   'root-index': [],
   'playbook': ['objective', 'steps'],
   'playbook-index': [],
+  'conventions': ['preferences'],
 };
 
 /**

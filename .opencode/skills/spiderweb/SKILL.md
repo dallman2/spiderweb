@@ -49,6 +49,10 @@ Every sprint plan is the core work unit. Each sprint contains numbered task item
 | `data-task-id` | e.g. `1.1`, `2.3` |
 | `data-files` | Space-separated file paths relative to repo root |
 
+## No Agent Memory
+
+Don't use an agent memory system (such as Claude Code's auto memory). Record what is worth keeping in `Docs/`: goals, decisions and constraints in the epic overview (or `Docs/architecture/` if they span epics); risks and open questions in the risk registry; external links in `Docs/references/`; lessons in retrospectives; low-stakes working preferences in `Docs/conventions.html`. Critical instructions go in `AGENTS.md`, kept short.
+
 ## Script Index
 
 | Script | Purpose | When to invoke |

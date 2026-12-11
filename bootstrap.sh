@@ -388,6 +388,53 @@ SPRINTHTML
 
 echo "  Created baseline epic with Sprint 0"
 
+# ── Conventions page ────────────────────────────────────────────────
+
+if [ ! -f "$TARGET/Docs/conventions.html" ]; then
+  cat > "$TARGET/Docs/conventions.html" << 'CONVHTML'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conventions</title>
+<link rel="stylesheet" href="css/docs-base.css">
+</head>
+<body>
+
+<article data-doc-type="conventions">
+
+<header>
+  <h1>Conventions</h1>
+</header>
+
+<section id="about">
+  <h2>About this page</h2>
+  <p>Low-stakes preferences about how work is done in this repo: style, tooling habits, how
+  to report back. Agents record them here instead of in an agent memory system. Critical
+  instructions belong in <code>AGENTS.md</code> or <code>CLAUDE.md</code> instead, kept short.</p>
+</section>
+
+<section id="preferences">
+  <h2>Preferences</h2>
+  <ul>
+  </ul>
+</section>
+
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Docs Home</a>
+  <span aria-hidden="true"> / </span>
+  <span aria-current="page">Conventions</span>
+</nav>
+
+</article>
+
+</body>
+</html>
+CONVHTML
+  echo "  Created Docs/conventions.html"
+fi
+
 # ── Generate indexes ─────────────────────────────────────────────────
 
 echo "Generating index pages..."
@@ -437,9 +484,35 @@ Plans, decisions and project knowledge live in `Docs/` as HTML with `data-*` att
 - Open work: `node Docs/scripts/query-open-tasks.mjs`
 - After changing any doc: `node Docs/scripts/generate-index.mjs`, then `node Docs/scripts/validate-docs.mjs` until it reports no violations
 - Browse: `node Docs/scripts/serve.mjs` (http://localhost:4040)
+
+### No agent memory
+
+Don't use an agent memory system; Claude Code's auto memory is turned off in `.claude/settings.json`. Record what is worth keeping in `Docs/`:
+
+| What | Where |
+| --- | --- |
+| Goals, decisions, constraints | The epic overview, or `Docs/architecture/` if they span epics |
+| Risks and open questions | The epic's risk registry |
+| External links and sources | `Docs/references/` |
+| Lessons from finished work | Sprint retrospectives |
+| Low-stakes working preferences | `Docs/conventions.html` |
+
+Critical instructions go in this file. Keep it short.
 AGENTSMD
     echo "  Added a Spiderweb section to $AGENTS"
   fi
+
+  # Turn off Claude Code's auto memory for this repo; the docs hold what memory would.
+  node -e '
+    const fs = require("fs"), path = require("path"), p = process.argv[1];
+    let s = {};
+    try { s = JSON.parse(fs.readFileSync(p, "utf8")); }
+    catch (e) { if (e.code !== "ENOENT") { console.log("  Warning: " + p + " is not valid JSON; set autoMemoryEnabled to false by hand"); process.exit(0); } }
+    s.autoMemoryEnabled = false;
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    fs.writeFileSync(p, JSON.stringify(s, null, 2) + "\n");
+    console.log("  Turned off Claude Code auto memory in " + p);
+  ' "$TARGET/.claude/settings.json"
 
   # Claude Code reads CLAUDE.md instead of AGENTS.md when both exist, so CLAUDE.md imports it.
   CLAUDE_MD="$TARGET/CLAUDE.md"

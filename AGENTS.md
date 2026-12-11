@@ -68,6 +68,7 @@ Every HTML doc has an `<article>` root with `data-*` attributes that make it mac
 | `retrospective` | `retrospective.html` | (none required) |
 | `residual` | `residual.html` | `objective`, `categories` |
 | `phase-index` | `index.html` | `sprints` |
+| `conventions` | `Docs/conventions.html` | `preferences` |
 | `epic-index` | `index.html` | (auto-generated) |
 | `root-index` | `index.html` | (auto-generated) |
 
@@ -129,6 +130,19 @@ node Docs/scripts/serve.mjs
 ```
 
 Browse at `http://localhost:4040`.
+
+## No Agent Memory: Where Things Go
+
+Spiderweb repos don't use agent memory systems such as Claude Code's auto memory; `bootstrap.sh --agent claude|both` turns it off in `.claude/settings.json`. Everything a memory would hold has a place in `Docs/`:
+
+| What | Where |
+|------|-------|
+| Goals, decisions, constraints | The epic overview, or `Docs/architecture/` if they span epics |
+| Risks and open questions | The epic's risk registry |
+| External links and sources | `Docs/references/` |
+| Lessons from finished work | Sprint retrospectives |
+| Low-stakes working preferences | `Docs/conventions.html` (one per repo) |
+| Critical instructions | `AGENTS.md` (which `CLAUDE.md` imports). Keep it short |
 
 ## Hierarchy Conventions
 

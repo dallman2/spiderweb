@@ -62,6 +62,17 @@ describe('generateIndexes', () => {
     expect(rootHtml).toContain('root-index');
   });
 
+  it('links the conventions page from the root index only when it exists', async () => {
+    let rootHtml = await readFile(resolve(tmpDir, 'index.html'), 'utf-8');
+    expect(rootHtml).not.toContain('conventions.html');
+    await writeFile(resolve(tmpDir, 'conventions.html'), '<article data-doc-type="conventions"></article>');
+    await generateIndexes({ docsRoot: tmpDir });
+    rootHtml = await readFile(resolve(tmpDir, 'index.html'), 'utf-8');
+    expect(rootHtml).toContain('href="conventions.html"');
+    await rm(resolve(tmpDir, 'conventions.html'));
+    await generateIndexes({ docsRoot: tmpDir });
+  });
+
   it('generates epic index with phases', async () => {
     const epicHtml = await readFile(resolve(tmpDir, 'epics/test-epic/index.html'), 'utf-8');
     const { document } = parseHTML(epicHtml);
