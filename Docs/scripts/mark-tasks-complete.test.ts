@@ -79,6 +79,16 @@ describe('markTasks', () => {
     expect(article!.getAttribute('data-status')).toBe('completed');
   });
 
+  it('completes a sprint whose only unchecked task is struck with <del>', async () => {
+    await writeFile(resolve(tmpDir, 'sprint-dir/retired.html'), SPRINT_HTML
+      .replace('<strong>Task 0.3</strong>', '<del><strong>Task 0.3</strong></del>'));
+    const manifest = { tasks: [{ doc: 'sprint-dir/retired.html', task_id: '0.1' }] };
+    const results = await markTasks(manifest, { docsRoot: tmpDir });
+    expect(results.find(r => r.status === 'sprint_completed')).toBeTruthy();
+    const article = parseDoc(await readFile(resolve(tmpDir, 'sprint-dir/retired.html'), 'utf-8')).querySelector('article');
+    expect(article!.getAttribute('data-status')).toBe('completed');
+  });
+
   it('reports not_found for nonexistent task', async () => {
     const manifest = { tasks: [{ doc: 'sprint-dir/sprint.html', task_id: '99.9' }] };
     const results = await markTasks(manifest, { docsRoot: tmpDir });

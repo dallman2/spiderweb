@@ -50,6 +50,8 @@ Every HTML doc has an `<article>` root with `data-*` attributes that make it mac
 | `data-task-id` | Task identifier | `1.1`, `2.3` |
 | `data-files` | Affected file paths (space-separated) | `apps/backend/src/server.ts Docs/scripts/serve.mjs` |
 
+**Completed means settled.** A doc with `data-status="completed"` must have every `li[data-task-id]` either checked (done) or its text struck with `<del>` (retired by a decision, ideally with a one-line reason and pointer after the `</del>`). `validate-docs.mjs` flags anything else, `mark-tasks-complete.mjs` auto-completes a sprint once all tasks are settled, and `query-open-tasks.mjs` does not list struck tasks. `playbook` docs are exempt: their checkboxes are re-run each time.
+
 ## Doc Types
 
 | Type | File | Required Sections |

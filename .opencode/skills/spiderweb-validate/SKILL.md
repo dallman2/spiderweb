@@ -30,6 +30,7 @@ Validates all HTML docs in `Docs/` against the spiderweb semantic schema. MUST b
 | Schema | `Missing required section: <section id="execution-plan">` | Add the missing `<section id="execution-plan">` with an `<h2>` |
 | Schema | `Invalid data-status: "inprogress". Must be one of: ...` | Change to a valid status value |
 | Schema | `Task li[data-task-id="1.1"] is missing <input type="checkbox">` | Add `<input type="checkbox">` before the task content |
+| Schema | `data-status is "completed" but 2 task(s) are neither checked nor struck with <del>: 1.2, 3.1` | For each task: tick it if the work is done, strike its text with `<del>` if a decision retired it, or change the status (e.g. `active`) if the work is still open. Never tick without evidence. |
 | Links | `Broken link: ../../DESIGN.html` | Fix the href or remove the link |
 | Breadcrumb | `Missing breadcrumb: <nav class="breadcrumb" ...>` | Add breadcrumb nav at end of `<article>` |
 | Epic dir | `data-epic "foo" does not match any epic directory` | Fix the `data-epic` attribute value |

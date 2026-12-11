@@ -23,6 +23,7 @@ const FIXTURE_SPRINT = `<!DOCTYPE html>
 <li data-task-id="0.1"><input type="checkbox" checked><div><strong>Done task</strong><data data-files="foo.ts"></data></div></li>
 <li data-task-id="0.2"><input type="checkbox"><div><strong>Open task</strong><data data-files="bar.ts"></data></div></li>
 <li data-task-id="0.3"><input type="checkbox"><div><strong>Also open</strong><data data-files="baz.ts"></data></div></li>
+<li data-task-id="0.4"><input type="checkbox"><div><del><strong>Retired</strong> — dropped by decision</del></div></li>
 </ol>
 </section>
 <section id="verification">
@@ -76,6 +77,11 @@ describe('queryOpenTasks', () => {
   it('returns the correct number of open tasks', async () => {
     const result = await queryOpenTasks({ docsRoot: tmpDir });
     expect(result.total_open).toBe(2);
+  });
+
+  it('does not list a task struck with <del> (retired by decision)', async () => {
+    const result = await queryOpenTasks({ docsRoot: tmpDir });
+    expect(result.tasks.map((t: { task_id: string }) => t.task_id)).not.toContain('0.4');
   });
 
   it('has correct task details', async () => {
