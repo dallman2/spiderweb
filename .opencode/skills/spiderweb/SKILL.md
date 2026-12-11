@@ -42,7 +42,7 @@ Every sprint plan is the core work unit. Each sprint contains numbered task item
 | Attribute | Values |
 |-----------|--------|
 | `data-doc-type` | `sprint-plan`, `epic-overview`, `epic-index`, `phase-index`, `root-index`, `audit`, `reference`, `retrospective`, `residual`, `risk-registry`, `epic-backlog`, `playbook`, `playbook-index` |
-| `data-epic` | e.g. `v1.0-local-canvas` |
+| `data-epic` | e.g. `local-canvas` |
 | `data-phase` | e.g. `0` |
 | `data-sprint` | e.g. `0`, `1.1` |
 | `data-status` | `planned`, `active`, `completed`, `blocked`, `backlog`, `draft` |

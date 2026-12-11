@@ -43,10 +43,10 @@ describe('populateDataFiles — core extraction', () => {
   });
 
   async function setupSprint(sprint: string, bodyContent: string) {
-    await ensureDir(resolve(tmpDir, `epics/v1.0/phase-0/sprint-${sprint}`));
+    await ensureDir(resolve(tmpDir, `epics/sample-epic/phase-0/sprint-${sprint}`));
     await writeFile(
-      resolve(tmpDir, `epics/v1.0/phase-0/sprint-${sprint}/sprint.html`),
-      buildSprintHtml('v1.0', '0', sprint, bodyContent)
+      resolve(tmpDir, `epics/sample-epic/phase-0/sprint-${sprint}/sprint.html`),
+      buildSprintHtml('sample-epic', '0', sprint, bodyContent)
     );
   }
 
@@ -57,7 +57,7 @@ describe('populateDataFiles — core extraction', () => {
 
     await populateDataFiles({ docsRoot: tmpDir });
 
-    const updated = await readFile(resolve(tmpDir, 'epics/v1.0/phase-0/sprint-0/sprint.html'), 'utf-8');
+    const updated = await readFile(resolve(tmpDir, 'epics/sample-epic/phase-0/sprint-0/sprint.html'), 'utf-8');
     const doc = parseDoc(updated);
     const dataEl = doc.querySelector('li[data-task-id="0.1"] data[data-files]');
     expect(dataEl).toBeTruthy();
@@ -71,7 +71,7 @@ describe('populateDataFiles — core extraction', () => {
 
     await populateDataFiles({ docsRoot: tmpDir });
 
-    const updated = await readFile(resolve(tmpDir, 'epics/v1.0/phase-0/sprint-1/sprint.html'), 'utf-8');
+    const updated = await readFile(resolve(tmpDir, 'epics/sample-epic/phase-0/sprint-1/sprint.html'), 'utf-8');
     const doc = parseDoc(updated);
     const dataEl = doc.querySelector('li[data-task-id="0.1"] data[data-files]');
     expect(dataEl).toBeTruthy();
@@ -85,7 +85,7 @@ describe('populateDataFiles — core extraction', () => {
 
     await populateDataFiles({ docsRoot: tmpDir });
 
-    const updated = await readFile(resolve(tmpDir, 'epics/v1.0/phase-0/sprint-2/sprint.html'), 'utf-8');
+    const updated = await readFile(resolve(tmpDir, 'epics/sample-epic/phase-0/sprint-2/sprint.html'), 'utf-8');
     const doc = parseDoc(updated);
     const dataEl = doc.querySelector('li[data-task-id="0.1"] data[data-files]');
     expect(dataEl).toBeNull();
@@ -98,7 +98,7 @@ describe('populateDataFiles — core extraction', () => {
 
     await populateDataFiles({ docsRoot: tmpDir });
 
-    const updated = await readFile(resolve(tmpDir, 'epics/v1.0/phase-0/sprint-3/sprint.html'), 'utf-8');
+    const updated = await readFile(resolve(tmpDir, 'epics/sample-epic/phase-0/sprint-3/sprint.html'), 'utf-8');
     const doc = parseDoc(updated);
     const dataEl = doc.querySelector('li[data-task-id="0.1"] data[data-files]');
     expect(dataEl).toBeNull();
@@ -111,7 +111,7 @@ describe('populateDataFiles — core extraction', () => {
 
     await populateDataFiles({ docsRoot: tmpDir });
 
-    const updated = await readFile(resolve(tmpDir, 'epics/v1.0/phase-0/sprint-4/sprint.html'), 'utf-8');
+    const updated = await readFile(resolve(tmpDir, 'epics/sample-epic/phase-0/sprint-4/sprint.html'), 'utf-8');
     const doc = parseDoc(updated);
     const dataEl = doc.querySelector('li[data-task-id="0.1"] data[data-files]');
     expect(dataEl).toBeTruthy();
@@ -125,7 +125,7 @@ describe('populateDataFiles — core extraction', () => {
 
     await populateDataFiles({ docsRoot: tmpDir });
 
-    const updated = await readFile(resolve(tmpDir, 'epics/v1.0/phase-0/sprint-5/sprint.html'), 'utf-8');
+    const updated = await readFile(resolve(tmpDir, 'epics/sample-epic/phase-0/sprint-5/sprint.html'), 'utf-8');
     const doc = parseDoc(updated);
     const dataEl = doc.querySelector('li[data-task-id="0.1"] data[data-files]');
     expect(dataEl).toBeTruthy();
@@ -142,7 +142,7 @@ describe('populateDataFiles — core extraction', () => {
 
     expect(stats.tasksPopulated).toBeGreaterThanOrEqual(1);
 
-    const unchanged = await readFile(resolve(tmpDir, 'epics/v1.0/phase-0/sprint-6/sprint.html'), 'utf-8');
+    const unchanged = await readFile(resolve(tmpDir, 'epics/sample-epic/phase-0/sprint-6/sprint.html'), 'utf-8');
     const doc = parseDoc(unchanged);
     const dataEl = doc.querySelector('li[data-task-id="0.1"] data[data-files]');
     expect(dataEl).toBeNull();
@@ -155,7 +155,7 @@ describe('populateDataFiles — core extraction', () => {
 
     await populateDataFiles({ docsRoot: tmpDir });
 
-    const updated = await readFile(resolve(tmpDir, 'epics/v1.0/phase-0/sprint-7/sprint.html'), 'utf-8');
+    const updated = await readFile(resolve(tmpDir, 'epics/sample-epic/phase-0/sprint-7/sprint.html'), 'utf-8');
     const doc = parseDoc(updated);
     const dataEl = doc.querySelector('li[data-task-id="0.1"] data[data-files]');
     expect(dataEl).toBeTruthy();
@@ -169,7 +169,7 @@ describe('populateDataFiles — core extraction', () => {
 
     await populateDataFiles({ docsRoot: tmpDir });
 
-    const updated = await readFile(resolve(tmpDir, 'epics/v1.0/phase-0/sprint-8/sprint.html'), 'utf-8');
+    const updated = await readFile(resolve(tmpDir, 'epics/sample-epic/phase-0/sprint-8/sprint.html'), 'utf-8');
     const doc = parseDoc(updated);
     const dataEl = doc.querySelector('li[data-task-id="0.1"] data[data-files]');
     expect(dataEl).toBeTruthy();
@@ -181,18 +181,18 @@ describe('populateDataFiles — filtering and boundaries', () => {
   it('supports --epic filter to target a specific epic', async () => {
     const tmpDir = await mkdtemp(join(tmpdir(), 'populate-epic-'));
     try {
-      const html1 = buildSprintHtml('v1.0', '0', '0',
+      const html1 = buildSprintHtml('sample-epic', '0', '0',
         `<li data-task-id="0.1"><input type="checkbox"><div><strong>Task</strong>: Create <code>apps/v1/src/index.ts</code></div></li>`
       );
-      const html2 = buildSprintHtml('v2.0', '0', '0',
+      const html2 = buildSprintHtml('second-epic', '0', '0',
         `<li data-task-id="0.1"><input type="checkbox"><div><strong>Task</strong>: Create <code>apps/v2/src/index.ts</code></div></li>`
       );
-      await ensureDir(resolve(tmpDir, 'epics/v1.0/phase-0/sprint-0'));
-      await ensureDir(resolve(tmpDir, 'epics/v2.0/phase-0/sprint-0'));
-      await writeFile(resolve(tmpDir, 'epics/v1.0/phase-0/sprint-0/sprint.html'), html1);
-      await writeFile(resolve(tmpDir, 'epics/v2.0/phase-0/sprint-0/sprint.html'), html2);
+      await ensureDir(resolve(tmpDir, 'epics/sample-epic/phase-0/sprint-0'));
+      await ensureDir(resolve(tmpDir, 'epics/second-epic/phase-0/sprint-0'));
+      await writeFile(resolve(tmpDir, 'epics/sample-epic/phase-0/sprint-0/sprint.html'), html1);
+      await writeFile(resolve(tmpDir, 'epics/second-epic/phase-0/sprint-0/sprint.html'), html2);
 
-      const stats = await populateDataFiles({ docsRoot: tmpDir, epic: 'v1.0', dryRun: true });
+      const stats = await populateDataFiles({ docsRoot: tmpDir, epic: 'sample-epic', dryRun: true });
 
       expect(stats.sprintsScanned).toBe(1);
       expect(stats.tasksPopulated).toBe(1);
@@ -208,7 +208,7 @@ describe('populateDataFiles — filtering and boundaries', () => {
 <html lang="en">
 <head><meta charset="UTF-8"><title>Not a Sprint</title></head>
 <body>
-<article data-doc-type="epic-overview" data-epic="v1.0" data-status="active">
+<article data-doc-type="epic-overview" data-epic="sample-epic" data-status="active">
 <header><h1>Overview</h1></header>
 <section id="execution-plan"><h2>EP</h2>
 <ol>
@@ -217,8 +217,8 @@ describe('populateDataFiles — filtering and boundaries', () => {
 </section>
 </article>
 </body></html>`;
-      await ensureDir(resolve(tmpDir, 'epics/v1.0'));
-      await writeFile(resolve(tmpDir, 'epics/v1.0/epic-overview.html'), nonSprint);
+      await ensureDir(resolve(tmpDir, 'epics/sample-epic'));
+      await writeFile(resolve(tmpDir, 'epics/sample-epic/epic-overview.html'), nonSprint);
 
       const stats = await populateDataFiles({ docsRoot: tmpDir });
 

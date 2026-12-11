@@ -44,7 +44,7 @@ Every HTML doc has an `<article>` root with `data-*` attributes that make it mac
 | Attribute | Purpose | Example |
 |-----------|---------|---------|
 | `data-doc-type` | Artifact type | `sprint-plan`, `epic-overview`, `audit`, `reference` |
-| `data-epic` | Owning epic name | `v1.0-local-canvas` |
+| `data-epic` | Owning epic name | `local-canvas` |
 | `data-phase` | Phase number | `0` |
 | `data-sprint` | Sprint number | `0`, `1.1` |
 | `data-status` | Completion state | `planned`, `active`, `completed`, `blocked` |
@@ -132,11 +132,11 @@ Browse at `http://localhost:4040`.
 
 ## Hierarchy Conventions
 
-- **Epics** are versioned: `v<Major>.<Minor>-<kebab-name>` (e.g., `v1.0-local-canvas`)
+- **Epics** are named, not versioned: a kebab-case name such as `local-canvas`. No version prefixes (`v1.0-…`); `validate-docs.mjs` rejects them
 - **Phases** are numbered: `phase-0`, `phase-1`, etc.
 - **Sprints** are numbered with a descriptive name: `sprint-0-repo-setup`, `sprint-1-auth-integration`
 - **Tasks** are numbered `section.task` within each sprint (e.g., tasks under `<h3>2. Group Name</h3>` get IDs `2.1`, `2.2`)
-- **CSS path depth**: count directory levels from the HTML file to `Docs/`. Each level = `../`. A sprint at `Docs/epics/v1.0/phase-0/sprint-0-name/sprint.html` needs `../../../../css/docs-base.css`
+- **CSS path depth**: count directory levels from the HTML file to `Docs/`. Each level = `../`. A sprint at `Docs/epics/local-canvas/phase-0/sprint-0-name/sprint.html` needs `../../../../css/docs-base.css`
 
 ## Bootstrap a New Repo
 

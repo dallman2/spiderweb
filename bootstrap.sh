@@ -94,14 +94,14 @@ DOCS_TITLE="${PROJECT_NAME} Documentation"
 # ── Create first epic ───────────────────────────────────────────────
 
 echo "Creating first epic..."
-EPIC_DIR="$TARGET/Docs/epics/v0.0-baseline"
+EPIC_DIR="$TARGET/Docs/epics/baseline"
 PHASE_DIR="$EPIC_DIR/phase-0"
 SPRINT_DIR="$PHASE_DIR/sprint-0-bootstrap"
 
 mkdir -p "$SPRINT_DIR"
 
 # Epic overview
-EPIC_TITLE="v0.0 — Baseline"
+EPIC_TITLE="Baseline"
 cat > "$EPIC_DIR/epic-overview.html" << EPICHTML
 <!DOCTYPE html>
 <html lang="en">
@@ -113,7 +113,7 @@ cat > "$EPIC_DIR/epic-overview.html" << EPICHTML
 </head>
 <body>
 
-<article data-doc-type="epic-overview" data-epic="v0.0-baseline" data-status="active">
+<article data-doc-type="epic-overview" data-epic="baseline" data-status="active">
 
 <header>
   <h1>Epic Overview: $EPIC_TITLE</h1>
@@ -194,12 +194,12 @@ cat > "$SPRINT_DIR/sprint.html" << SPRINTHTML
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sprint 0: Bootstrap &amp; Baseline — Phase 0 — v0.0-baseline</title>
+<title>Sprint 0: Bootstrap &amp; Baseline — Phase 0 — baseline</title>
 <link rel="stylesheet" href="../../../../css/docs-base.css">
 </head>
 <body>
 
-<article data-doc-type="sprint-plan" data-epic="v0.0-baseline" data-phase="0" data-sprint="0" data-status="planned">
+<article data-doc-type="sprint-plan" data-epic="baseline" data-phase="0" data-sprint="0" data-status="planned">
 
 <header>
   <h1>Sprint 0: Bootstrap &amp; Baseline</h1>
@@ -332,7 +332,7 @@ cat > "$SPRINT_DIR/sprint.html" << SPRINTHTML
 </section>
 
 <nav class="breadcrumb" aria-label="Breadcrumb">
-  <a href="../../index.html">v0.0-baseline</a>
+  <a href="../../index.html">baseline</a>
   <span aria-hidden="true"> / </span>
   <span aria-current="page">Sprint 0: Bootstrap &amp; Baseline</span>
 </nav>
@@ -343,7 +343,7 @@ cat > "$SPRINT_DIR/sprint.html" << SPRINTHTML
 </html>
 SPRINTHTML
 
-echo "  Created v0.0-baseline epic with Sprint 0"
+echo "  Created baseline epic with Sprint 0"
 
 # ── Generate indexes ─────────────────────────────────────────────────
 
@@ -383,6 +383,6 @@ echo "Next steps:"
 echo "  1. cd $TARGET"
 echo "  2. node Docs/scripts/serve.mjs"
 echo "  3. Open http://localhost:4040"
-echo "  4. Browse to epics/v0.0-baseline/phase-0/sprint-0-bootstrap/sprint.html"
+echo "  4. Browse to epics/baseline/phase-0/sprint-0-bootstrap/sprint.html"
 echo "  5. Start populating tasks for your project"
 echo ""

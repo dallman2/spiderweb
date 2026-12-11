@@ -24,6 +24,8 @@ async function* walkHtml(dir) {
   }
 }
 
+const EPIC_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 async function fileExists(p) {
   try { await stat(p); return true; } catch { return false; }
 }
@@ -45,7 +47,12 @@ export async function validateDocs(opts = {}) {
   try {
     const epicEntries = await readdir(resolve(docsRoot, 'epics'), { withFileTypes: true });
     for (const e of epicEntries) {
-      if (e.isDirectory()) epicDirs.add(e.name);
+      if (!e.isDirectory()) continue;
+      epicDirs.add(e.name);
+      // Epics are named, not versioned: plain kebab-case, no "v1.0-" style prefix.
+      if (!EPIC_NAME.test(e.name) || /^v\d/.test(e.name)) {
+        violations.push({ file: `epics/${e.name}`, violation: `epic name "${e.name}" must be a plain kebab-case name (e.g. "local-canvas"), not versioned` });
+      }
     }
   } catch {}
 
@@ -98,7 +105,8 @@ export async function validateDocs(opts = {}) {
 
     // Epic directory validation
     const epic = article.getAttribute('data-epic');
-    if (epic && !epicDirs.has(epic) && epic !== 'v0.0') {
+    // "none" marks a doc not tied to an epic ("v0.0" is the older spelling, still accepted).
+    if (epic && !epicDirs.has(epic) && epic !== 'none' && epic !== 'v0.0') {
       violations.push({ file: relPath, violation: `data-epic "${epic}" does not match any epic directory` });
     }
 

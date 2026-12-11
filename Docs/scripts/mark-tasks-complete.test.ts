@@ -16,7 +16,7 @@ const SPRINT_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="UTF-8"><title>Sprint</title></head>
 <body>
-<article data-doc-type="sprint-plan" data-epic="v1.0" data-phase="0" data-sprint="0" data-status="planned">
+<article data-doc-type="sprint-plan" data-epic="sample-epic" data-phase="0" data-sprint="0" data-status="planned">
 <header><h1>Sprint 0: Test</h1></header>
 <section id="objective"><h2>Obj</h2></section>
 <section id="execution-plan"><h2>EP</h2>
@@ -98,7 +98,7 @@ describe('markTasks', () => {
   it('reports error for non-sprint-plan doc', async () => {
     // Create a non-sprint doc
     await writeFile(resolve(tmpDir, 'other.html'), `<!DOCTYPE html>
-<html><body><article data-doc-type="reference" data-epic="v1.0"></article></body></html>`);
+<html><body><article data-doc-type="reference" data-epic="sample-epic"></article></body></html>`);
     const manifest = { tasks: [{ doc: 'other.html', task_id: '0.1' }] };
     const results = await markTasks(manifest, { docsRoot: tmpDir });
     expect(results[0].status).toBe('error');

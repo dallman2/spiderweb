@@ -47,7 +47,7 @@ node Docs/scripts/validate-docs.mjs       # check doc health
 | 5 | Copies agent skills and rules into `.opencode/` |
 | 6 | Runs `npm install` in `Docs/scripts/` for `linkedom` dependency |
 | 7 | Auto-detects project name from `package.json` (or directory name) |
-| 8 | Creates first epic (`v0.0-baseline`) with a pre-populated Sprint 0 (architecture, audit, planning tasks) |
+| 8 | Creates first epic (`baseline`) with a pre-populated Sprint 0 (architecture, audit, planning tasks) |
 | 9 | Generates index pages at root, epic, and phase levels |
 | 10 | Appends a Spiderweb section to `AGENTS.md` so agents discover the docs system |
 

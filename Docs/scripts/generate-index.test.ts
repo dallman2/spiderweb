@@ -16,7 +16,7 @@ const SPRINT_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="UTF-8"><title>Sprint 0: Test Sprint</title></head>
 <body>
-<article data-doc-type="sprint-plan" data-epic="v1.0-test" data-phase="0" data-sprint="0" data-status="completed">
+<article data-doc-type="sprint-plan" data-epic="test-epic" data-phase="0" data-sprint="0" data-status="completed">
 <header><h1>Sprint 0: Test Sprint</h1></header>
 <section id="objective"><h2>Obj</h2></section>
 <section id="execution-plan"><h2>EP</h2></section>
@@ -29,7 +29,7 @@ const SPRINT2_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="UTF-8"><title>Sprint 1: Second Sprint</title></head>
 <body>
-<article data-doc-type="sprint-plan" data-epic="v1.0-test" data-phase="0" data-sprint="1" data-status="planned">
+<article data-doc-type="sprint-plan" data-epic="test-epic" data-phase="0" data-sprint="1" data-status="planned">
 <header><h1>Sprint 1: Second Sprint</h1></header>
 <section id="objective"><h2>Obj</h2></section>
 <section id="execution-plan"><h2>EP</h2></section>
@@ -40,11 +40,11 @@ const SPRINT2_HTML = `<!DOCTYPE html>
 
 beforeAll(async () => {
   tmpDir = await mkdtemp(join(tmpdir(), 'generate-test-'));
-  const sprintDir = resolve(tmpDir, 'epics/v1.0-test/phase-0/sprint-0-name');
+  const sprintDir = resolve(tmpDir, 'epics/test-epic/phase-0/sprint-0-name');
   await ensureDir(sprintDir);
   await writeFile(resolve(sprintDir, 'sprint.html'), SPRINT_HTML);
 
-  const sprintDir2 = resolve(tmpDir, 'epics/v1.0-test/phase-0/sprint-1-name');
+  const sprintDir2 = resolve(tmpDir, 'epics/test-epic/phase-0/sprint-1-name');
   await ensureDir(sprintDir2);
   await writeFile(resolve(sprintDir2, 'sprint.html'), SPRINT2_HTML);
 });
@@ -58,12 +58,12 @@ describe('generateIndexes', () => {
     await generateIndexes({ docsRoot: tmpDir });
 
     const rootHtml = await readFile(resolve(tmpDir, 'index.html'), 'utf-8');
-    expect(rootHtml).toContain('v1.0-test');
+    expect(rootHtml).toContain('test-epic');
     expect(rootHtml).toContain('root-index');
   });
 
   it('generates epic index with phases', async () => {
-    const epicHtml = await readFile(resolve(tmpDir, 'epics/v1.0-test/index.html'), 'utf-8');
+    const epicHtml = await readFile(resolve(tmpDir, 'epics/test-epic/index.html'), 'utf-8');
     const { document } = parseHTML(epicHtml);
     const article = document.querySelector('article');
     expect(article!.getAttribute('data-doc-type')).toBe('epic-index');
@@ -71,7 +71,7 @@ describe('generateIndexes', () => {
   });
 
   it('generates phase index with sprints', async () => {
-    const phaseHtml = await readFile(resolve(tmpDir, 'epics/v1.0-test/phase-0/index.html'), 'utf-8');
+    const phaseHtml = await readFile(resolve(tmpDir, 'epics/test-epic/phase-0/index.html'), 'utf-8');
     const { document } = parseHTML(phaseHtml);
     const article = document.querySelector('article');
     expect(article!.getAttribute('data-doc-type')).toBe('phase-index');
@@ -80,7 +80,7 @@ describe('generateIndexes', () => {
   });
 
   it('generates phase index with sprints', async () => {
-    const phaseHtml = await readFile(resolve(tmpDir, 'epics/v1.0-test/phase-0/index.html'), 'utf-8');
+    const phaseHtml = await readFile(resolve(tmpDir, 'epics/test-epic/phase-0/index.html'), 'utf-8');
     const doc = parseHTML(phaseHtml);
     const article = doc.document.querySelector('article');
     expect(article!.getAttribute('data-doc-type')).toBe('phase-index');
@@ -89,7 +89,7 @@ describe('generateIndexes', () => {
   });
 
   it('correctly sets sprint status in phase index', async () => {
-    const phaseHtml = await readFile(resolve(tmpDir, 'epics/v1.0-test/phase-0/index.html'), 'utf-8');
+    const phaseHtml = await readFile(resolve(tmpDir, 'epics/test-epic/phase-0/index.html'), 'utf-8');
     // One sprint is completed, one is planned
     const completedCount = (phaseHtml.match(/data-status="completed"/g) || []).length;
     const plannedCount = (phaseHtml.match(/data-status="planned"/g) || []).length;
@@ -114,9 +114,9 @@ describe('generateIndexes', () => {
   it('uses correct CSS path depths', async () => {
     const rootHtml = await readFile(resolve(tmpDir, 'index.html'), 'utf-8');
     expect(rootHtml).toContain('href="css/docs-base.css"');
-    const epicHtml = await readFile(resolve(tmpDir, 'epics/v1.0-test/index.html'), 'utf-8');
+    const epicHtml = await readFile(resolve(tmpDir, 'epics/test-epic/index.html'), 'utf-8');
     expect(epicHtml).toContain('href="../../css/docs-base.css"');
-    const phaseHtml = await readFile(resolve(tmpDir, 'epics/v1.0-test/phase-0/index.html'), 'utf-8');
+    const phaseHtml = await readFile(resolve(tmpDir, 'epics/test-epic/phase-0/index.html'), 'utf-8');
     expect(phaseHtml).toContain('href="../../../css/docs-base.css"');
   });
 });

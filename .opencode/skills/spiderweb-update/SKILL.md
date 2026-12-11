@@ -43,7 +43,7 @@ The `doc` path is relative to `Docs/`.
 2. Build the JSON manifest with the correct `doc` (relative to `Docs/`) and `task_id` values.
 3. Pipe to the script:
    ```bash
-   echo '{"tasks":[{"doc":"epics/v1.0-local-canvas/phase-0/sprint-0-repo-setup/sprint.html","task_id":"1.1"},{"doc":"epics/v1.0-local-canvas/phase-0/sprint-0-repo-setup/sprint.html","task_id":"1.2"}]}' | node Docs/scripts/mark-tasks-complete.mjs
+   echo '{"tasks":[{"doc":"epics/local-canvas/phase-0/sprint-0-repo-setup/sprint.html","task_id":"1.1"},{"doc":"epics/local-canvas/phase-0/sprint-0-repo-setup/sprint.html","task_id":"1.2"}]}' | node Docs/scripts/mark-tasks-complete.mjs
    ```
 4. The script outputs a JSON array of results. Check for:
    - `"status":"checked"` — success

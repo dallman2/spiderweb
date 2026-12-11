@@ -26,33 +26,33 @@ afterAll(async () => {
 
 describe('convertMdToHtml — doc type detection', () => {
   it('detects sprint-plan from README.md in sprint directory', async () => {
-    const input = resolve(tmpDir, 'epics/v1.0-local-canvas/phase-5/sprint-0-distiller/README.md');
-    const output = resolve(tmpDir, 'epics/v1.0-local-canvas/phase-5/sprint-0-distiller/sprint.html');
-    await ensureDir(resolve(tmpDir, 'epics/v1.0-local-canvas/phase-5/sprint-0-distiller'));
+    const input = resolve(tmpDir, 'epics/local-canvas/phase-5/sprint-0-distiller/README.md');
+    const output = resolve(tmpDir, 'epics/local-canvas/phase-5/sprint-0-distiller/sprint.html');
+    await ensureDir(resolve(tmpDir, 'epics/local-canvas/phase-5/sprint-0-distiller'));
     await writeFile(input, '# Sprint 5: Test\n\n## Objective\n\nTest content.\n');
 
     const result = await convertMdToHtml(input, output, { docsRoot: tmpDir });
     expect(result.docType).toBe('sprint-plan');
-    expect(result.meta.epic).toBe('v1.0-local-canvas');
+    expect(result.meta.epic).toBe('local-canvas');
     expect(result.meta.phase).toBe('5');
     expect(result.meta.sprint).toBe('0');
   });
 
   it('detects epic-overview from epic-overview.md', async () => {
-    const input = resolve(tmpDir, 'epics/v1.0-local-canvas/epic-overview.md');
-    const output = resolve(tmpDir, 'epics/v1.0-local-canvas/epic-overview.html');
-    await ensureDir(resolve(tmpDir, 'epics/v1.0-local-canvas'));
+    const input = resolve(tmpDir, 'epics/local-canvas/epic-overview.md');
+    const output = resolve(tmpDir, 'epics/local-canvas/epic-overview.html');
+    await ensureDir(resolve(tmpDir, 'epics/local-canvas'));
     await writeFile(input, '# Epic Test\n\n## Vision\n\nTest.\n');
 
     const result = await convertMdToHtml(input, output, { docsRoot: tmpDir });
     expect(result.docType).toBe('epic-overview');
-    expect(result.meta.epic).toBe('v1.0-local-canvas');
+    expect(result.meta.epic).toBe('local-canvas');
   });
 
   it('detects epic-backlog from epic-backlog.md', async () => {
-    const input = resolve(tmpDir, 'epics/v1.1-cloud-collaboration/epic-backlog.md');
-    const output = resolve(tmpDir, 'epics/v1.1-cloud-collaboration/epic-backlog.html');
-    await ensureDir(resolve(tmpDir, 'epics/v1.1-cloud-collaboration'));
+    const input = resolve(tmpDir, 'epics/cloud-collaboration/epic-backlog.md');
+    const output = resolve(tmpDir, 'epics/cloud-collaboration/epic-backlog.html');
+    await ensureDir(resolve(tmpDir, 'epics/cloud-collaboration'));
     await writeFile(input, '# Backlog\n\n## Section\n\nTest.\n');
 
     const result = await convertMdToHtml(input, output, { docsRoot: tmpDir });
@@ -60,9 +60,9 @@ describe('convertMdToHtml — doc type detection', () => {
   });
 
   it('detects risk-registry from risk-registry.md', async () => {
-    const input = resolve(tmpDir, 'epics/v1.2-ascent-landing/risk-registry.md');
-    const output = resolve(tmpDir, 'epics/v1.2-ascent-landing/risk-registry.html');
-    await ensureDir(resolve(tmpDir, 'epics/v1.2-ascent-landing'));
+    const input = resolve(tmpDir, 'epics/ascent-landing/risk-registry.md');
+    const output = resolve(tmpDir, 'epics/ascent-landing/risk-registry.html');
+    await ensureDir(resolve(tmpDir, 'epics/ascent-landing'));
     await writeFile(input, '# Risk Registry\n\n## Risks\n\nTest.\n');
 
     const result = await convertMdToHtml(input, output, { docsRoot: tmpDir });
@@ -70,9 +70,9 @@ describe('convertMdToHtml — doc type detection', () => {
   });
 
   it('detects residual from RESIDUAL.md', async () => {
-    const input = resolve(tmpDir, 'epics/v1.2-ascent-landing/phase-1/RESIDUAL.md');
-    const output = resolve(tmpDir, 'epics/v1.2-ascent-landing/phase-1/residual.html');
-    await ensureDir(resolve(tmpDir, 'epics/v1.2-ascent-landing/phase-1'));
+    const input = resolve(tmpDir, 'epics/ascent-landing/phase-1/RESIDUAL.md');
+    const output = resolve(tmpDir, 'epics/ascent-landing/phase-1/residual.html');
+    await ensureDir(resolve(tmpDir, 'epics/ascent-landing/phase-1'));
     await writeFile(input, '# Residual\n\n## Category A\n\nTest.\n');
 
     const result = await convertMdToHtml(input, output, { docsRoot: tmpDir });

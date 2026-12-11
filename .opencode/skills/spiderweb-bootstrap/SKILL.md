@@ -18,7 +18,7 @@ Bootstraps a full Spiderweb `Docs/` tree into any project repository. This is th
 5. **Copies agent skills and rules**: into `.opencode/skills/` and `.opencode/rules/`
 6. **Installs npm dependencies**: runs `npm install` in `Docs/scripts/`
 7. **Auto-detects project name**: from `package.json` or directory name
-8. **Creates a first epic**: `v0.0-baseline` with `phase-0/sprint-0-bootstrap/sprint.html` — pre-populated with architecture, audit, and planning tasks
+8. **Creates a first epic**: `baseline` with `phase-0/sprint-0-bootstrap/sprint.html` — pre-populated with architecture, audit, and planning tasks
 9. **Generates index pages**: runs `generate-index.mjs`
 10. **Appends to AGENTS.md**: adds a Spiderweb section explaining available scripts so agents discover the docs system
 
@@ -51,9 +51,9 @@ Bootstraps a full Spiderweb `Docs/` tree into any project repository. This is th
    ```bash
    node Docs/scripts/serve.mjs
    ```
-   Open `http://localhost:4040` and browse to `epics/v0.0-baseline/phase-0/sprint-0-bootstrap/sprint.html`
+   Open `http://localhost:4040` and browse to `epics/baseline/phase-0/sprint-0-bootstrap/sprint.html`
 
-5. Populate Sprint 0 with your project's actual tasks (edit `Docs/epics/v0.0-baseline/phase-0/sprint-0-bootstrap/sprint.html`)
+5. Populate Sprint 0 with your project's actual tasks (edit `Docs/epics/baseline/phase-0/sprint-0-bootstrap/sprint.html`)
 
 6. Validate: `node Docs/scripts/validate-docs.mjs`
 
@@ -66,7 +66,7 @@ my-project/
     scripts/              8 .mjs scripts + package.json + vitest config
     templates/            8 HTML boilerplate files
     epics/
-      v0.0-baseline/
+      baseline/
         epic-overview.html   Pre-populated epic overview
         phase-0/
           sprint-0-bootstrap/

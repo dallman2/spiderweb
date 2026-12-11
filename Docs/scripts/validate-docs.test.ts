@@ -14,7 +14,7 @@ const VALID_SPRINT = `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="UTF-8"><title>Valid Sprint</title></head>
 <body>
-<article data-doc-type="sprint-plan" data-epic="v1.0" data-phase="0" data-sprint="0" data-status="planned">
+<article data-doc-type="sprint-plan" data-epic="sample-epic" data-phase="0" data-sprint="0" data-status="planned">
 <header><h1>Sprint 0: Test</h1></header>
 <section id="objective"><h2>Obj</h2></section>
 <section id="execution-plan"><h2>EP</h2>
@@ -29,7 +29,7 @@ const MISSING_SECTION = `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="UTF-8"><title>Bad Sprint</title></head>
 <body>
-<article data-doc-type="sprint-plan" data-epic="v1.0" data-phase="0" data-sprint="0" data-status="planned">
+<article data-doc-type="sprint-plan" data-epic="sample-epic" data-phase="0" data-sprint="0" data-status="planned">
 <header><h1>Sprint</h1></header>
 <section id="objective"><h2>Obj</h2></section>
 </article>
@@ -40,7 +40,7 @@ const BROKEN_LINK = `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="UTF-8"><title>Broken Link</title></head>
 <body>
-<article data-doc-type="reference" data-epic="v1.0">
+<article data-doc-type="reference" data-epic="sample-epic">
 <header><h1>Ref</h1></header>
 <a href="nonexistent.html">broken</a>
 </article>
@@ -49,7 +49,7 @@ const BROKEN_LINK = `<!DOCTYPE html>
 
 beforeAll(async () => {
   tmpDir = await mkdtemp(join(tmpdir(), 'validate-test-'));
-  await ensureDir(resolve(tmpDir, 'epics/v1.0'));
+  await ensureDir(resolve(tmpDir, 'epics/sample-epic'));
 
   await writeFile(resolve(tmpDir, 'valid.html'), VALID_SPRINT);
   await writeFile(resolve(tmpDir, 'missing-section.html'), MISSING_SECTION);
@@ -91,7 +91,7 @@ describe('validateDocs: completed means every task is settled', () => {
   let dir: string;
   const sprint = (status: string, tasks: string, docType = 'sprint-plan') => `<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><title>S</title></head><body>
-<article data-doc-type="${docType}" data-epic="v1.0" data-phase="0" data-sprint="0" data-status="${status}" data-playbook-name="p">
+<article data-doc-type="${docType}" data-epic="sample-epic" data-phase="0" data-sprint="0" data-status="${status}" data-playbook-name="p">
 <header><h1>S</h1></header>
 <section id="objective"><h2>O</h2></section><section id="execution-plan"><h2>E</h2><ol>${tasks}</ol></section>
 <section id="verification"><h2>V</h2></section><section id="steps"><h2>St</h2></section>
@@ -102,7 +102,7 @@ describe('validateDocs: completed means every task is settled', () => {
 
   beforeAll(async () => {
     dir = await mkdtemp(join(tmpdir(), 'validate-settled-'));
-    await ensureDir(resolve(dir, 'epics/v1.0'));
+    await ensureDir(resolve(dir, 'epics/sample-epic'));
     await writeFile(resolve(dir, 'completed-open.html'), sprint('completed', done + open));
     await writeFile(resolve(dir, 'completed-struck.html'), sprint('completed', done + struck));
     await writeFile(resolve(dir, 'active-open.html'), sprint('active', done + open));
@@ -129,5 +129,27 @@ describe('validateDocs: completed means every task is settled', () => {
   it('leaves docs that are not completed alone, and exempts playbook checklists', async () => {
     expect(await violationsFor('active-open.html')).toEqual([]);
     expect(await violationsFor('playbook-open.html')).toEqual([]);
+  });
+});
+
+describe('validateDocs: epics are named, not versioned', () => {
+  async function epicViolations(names: string[]) {
+    const dir = await mkdtemp(join(tmpdir(), 'validate-epic-names-'));
+    try {
+      for (const n of names) await ensureDir(resolve(dir, 'epics', n));
+      const { violations } = await validateDocs({ docsRoot: dir });
+      return violations.filter(v => v.violation.startsWith('epic name'));
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }
+
+  it('accepts plain kebab-case names', async () => {
+    expect(await epicViolations(['baseline', 'local-canvas', 'derisk-2'])).toEqual([]);
+  });
+
+  it('rejects versioned or non-kebab names, naming each', async () => {
+    const v = await epicViolations(['v1.0-local-canvas', 'v2-thing', 'Local_Canvas', 'ok-name']);
+    expect(v.map(x => x.file).sort()).toEqual(['epics/Local_Canvas', 'epics/v1.0-local-canvas', 'epics/v2-thing']);
   });
 });

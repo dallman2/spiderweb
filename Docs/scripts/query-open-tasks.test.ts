@@ -14,7 +14,7 @@ const FIXTURE_SPRINT = `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="UTF-8"><title>Test Sprint</title></head>
 <body>
-<article data-doc-type="sprint-plan" data-epic="v1.0-local-canvas" data-phase="5" data-sprint="0" data-status="planned">
+<article data-doc-type="sprint-plan" data-epic="local-canvas" data-phase="5" data-sprint="0" data-status="planned">
 <header><h1>Sprint 5: Test</h1></header>
 <section id="objective"><h2>Objective</h2></section>
 <section id="execution-plan">
@@ -42,7 +42,7 @@ const FIXTURE_ALL_DONE = `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="UTF-8"><title>All Done</title></head>
 <body>
-<article data-doc-type="sprint-plan" data-epic="v1.0-local-canvas" data-phase="5" data-sprint="1" data-status="completed">
+<article data-doc-type="sprint-plan" data-epic="local-canvas" data-phase="5" data-sprint="1" data-status="completed">
 <header><h1>Sprint 5.1: All Done</h1></header>
 <section id="objective"><h2>Objective</h2></section>
 <section id="execution-plan">
@@ -60,11 +60,11 @@ const FIXTURE_ALL_DONE = `<!DOCTYPE html>
 
 beforeAll(async () => {
   tmpDir = await mkdtemp(join(tmpdir(), 'query-test-'));
-  const sprintDir = resolve(tmpDir, 'epics/v1.0-local-canvas/phase-5/sprint-0-distiller');
+  const sprintDir = resolve(tmpDir, 'epics/local-canvas/phase-5/sprint-0-distiller');
   await ensureDir(sprintDir);
   await writeFile(resolve(sprintDir, 'sprint.html'), FIXTURE_SPRINT);
 
-  const sprintDir2 = resolve(tmpDir, 'epics/v1.0-local-canvas/phase-5/sprint-1-testing');
+  const sprintDir2 = resolve(tmpDir, 'epics/local-canvas/phase-5/sprint-1-testing');
   await ensureDir(sprintDir2);
   await writeFile(resolve(sprintDir2, 'sprint.html'), FIXTURE_ALL_DONE);
 });
@@ -99,7 +99,7 @@ describe('queryOpenTasks', () => {
   });
 
   it('filters by epic', async () => {
-    const result = await queryOpenTasks({ docsRoot: tmpDir, epic: 'v1.0-local-canvas' });
+    const result = await queryOpenTasks({ docsRoot: tmpDir, epic: 'local-canvas' });
     expect(result.total_open).toBe(2);
   });
 

@@ -55,9 +55,9 @@ describe('checkDocDrift — Category 1: File Existence', () => {
   });
 
   it('flags missing files', async () => {
-    const html = buildSprintHtml('v1.0', '0', '0', '');
-    await ensureDir(resolve(docsRoot, 'epics/v1.0/phase-0/sprint-0'));
-    await writeFile(resolve(docsRoot, 'epics/v1.0/phase-0/sprint-0/sprint.html'), html);
+    const html = buildSprintHtml('sample-epic', '0', '0', '');
+    await ensureDir(resolve(docsRoot, 'epics/sample-epic/phase-0/sprint-0'));
+    await writeFile(resolve(docsRoot, 'epics/sample-epic/phase-0/sprint-0/sprint.html'), html);
 
     const findings = await checkDocDrift({ docsRoot, repoRoot });
     const cat1 = findings.categories['1_file_existence'];
@@ -95,12 +95,12 @@ describe('checkDocDrift — Category 1: File Existence', () => {
   });
 
   it('skips glob patterns', async () => {
-    const html = buildSprintHtml('v1.0', '0', '1', `
+    const html = buildSprintHtml('sample-epic', '0', '1', `
 <section id="execution-plan-extras"><ol>
 <li data-task-id="1.1"><input type="checkbox"><div><strong>Task 1.1</strong>: <data data-files="apps/**/*.ts Docs/**/*.html"></data></div></li>
 </ol></section>`);
-    await ensureDir(resolve(docsRoot, 'epics/v1.0/phase-0/sprint-1'));
-    await writeFile(resolve(docsRoot, 'epics/v1.0/phase-0/sprint-1/sprint.html'), html);
+    await ensureDir(resolve(docsRoot, 'epics/sample-epic/phase-0/sprint-1'));
+    await writeFile(resolve(docsRoot, 'epics/sample-epic/phase-0/sprint-1/sprint.html'), html);
 
     const findings = await checkDocDrift({ docsRoot, repoRoot });
     const cat1 = findings.categories['1_file_existence'];
@@ -136,7 +136,7 @@ describe('checkDocDrift — Category 2: Test Commands', () => {
 <html lang="en">
 <head><meta charset="UTF-8"><title>Sprint</title></head>
 <body>
-<article data-doc-type="sprint-plan" data-epic="v1.0" data-phase="0" data-sprint="0" data-status="planned">
+<article data-doc-type="sprint-plan" data-epic="sample-epic" data-phase="0" data-sprint="0" data-status="planned">
 <header><h1>Sprint 0</h1></header>
 <section id="execution-plan"><h2>EP</h2>
 <ol><li data-task-id="0.1"><input type="checkbox"><div><strong>Task</strong></div></li></ol>
@@ -153,8 +153,8 @@ ${cmds}
 
   it('flags stale test command (package not found)', async () => {
     const html = buildCmdHtml(`<li><code>pnpm --filter @caroline/missing test --run</code></li>`);
-    await ensureDir(resolve(docsRoot, 'epics/v1.0/phase-0/sprint-0'));
-    await writeFile(resolve(docsRoot, 'epics/v1.0/phase-0/sprint-0/sprint.html'), html);
+    await ensureDir(resolve(docsRoot, 'epics/sample-epic/phase-0/sprint-0'));
+    await writeFile(resolve(docsRoot, 'epics/sample-epic/phase-0/sprint-0/sprint.html'), html);
 
     const findings = await checkDocDrift({ docsRoot, repoRoot });
     const cat2 = findings.categories['2_test_commands'];
@@ -165,8 +165,8 @@ ${cmds}
   it('does NOT flag valid test command', async () => {
     const html = buildCmdHtml(`<li><code>pnpm --filter @caroline/backend test --run</code></li>`);
     const sprintNum = '1';
-    await ensureDir(resolve(docsRoot, `epics/v1.0/phase-0/sprint-${sprintNum}`));
-    await writeFile(resolve(docsRoot, `epics/v1.0/phase-0/sprint-${sprintNum}/sprint.html`), html);
+    await ensureDir(resolve(docsRoot, `epics/sample-epic/phase-0/sprint-${sprintNum}`));
+    await writeFile(resolve(docsRoot, `epics/sample-epic/phase-0/sprint-${sprintNum}/sprint.html`), html);
 
     const findings = await checkDocDrift({ docsRoot, repoRoot });
     const cat2 = findings.categories['2_test_commands'];
@@ -177,8 +177,8 @@ ${cmds}
   it('skips pnpm exec commands', async () => {
     const html = buildCmdHtml(`<li><code>pnpm --filter @caroline/backend exec tsc -b</code></li>`);
     const sprintNum = '2';
-    await ensureDir(resolve(docsRoot, `epics/v1.0/phase-0/sprint-${sprintNum}`));
-    await writeFile(resolve(docsRoot, `epics/v1.0/phase-0/sprint-${sprintNum}/sprint.html`), html);
+    await ensureDir(resolve(docsRoot, `epics/sample-epic/phase-0/sprint-${sprintNum}`));
+    await writeFile(resolve(docsRoot, `epics/sample-epic/phase-0/sprint-${sprintNum}/sprint.html`), html);
 
     const findings = await checkDocDrift({ docsRoot, repoRoot });
     const cat2 = findings.categories['2_test_commands'];
@@ -189,8 +189,8 @@ ${cmds}
   it('flags node command referencing missing script', async () => {
     const html = buildCmdHtml(`<li><code>node Docs/scripts/nonexistent.mjs</code></li>`);
     const sprintNum = '3';
-    await ensureDir(resolve(docsRoot, `epics/v1.0/phase-0/sprint-${sprintNum}`));
-    await writeFile(resolve(docsRoot, `epics/v1.0/phase-0/sprint-${sprintNum}/sprint.html`), html);
+    await ensureDir(resolve(docsRoot, `epics/sample-epic/phase-0/sprint-${sprintNum}`));
+    await writeFile(resolve(docsRoot, `epics/sample-epic/phase-0/sprint-${sprintNum}/sprint.html`), html);
 
     const findings = await checkDocDrift({ docsRoot, repoRoot });
     const cat2 = findings.categories['2_test_commands'];
@@ -205,8 +205,8 @@ ${cmds}
 
     const html = buildCmdHtml(`<li><code>node Docs/scripts/exists.mjs</code></li>`);
     const sprintNum = '4';
-    await ensureDir(resolve(docsRoot, `epics/v1.0/phase-0/sprint-${sprintNum}`));
-    await writeFile(resolve(docsRoot, `epics/v1.0/phase-0/sprint-${sprintNum}/sprint.html`), html);
+    await ensureDir(resolve(docsRoot, `epics/sample-epic/phase-0/sprint-${sprintNum}`));
+    await writeFile(resolve(docsRoot, `epics/sample-epic/phase-0/sprint-${sprintNum}/sprint.html`), html);
 
     const findings = await checkDocDrift({ docsRoot, repoRoot });
     const cat2 = findings.categories['2_test_commands'];
@@ -217,8 +217,8 @@ ${cmds}
   it('skips npx commands (cannot validate statically)', async () => {
     const html = buildCmdHtml(`<li><code>npx vitest run Docs/scripts/</code></li>`);
     const sprintNum = '5';
-    await ensureDir(resolve(docsRoot, `epics/v1.0/phase-0/sprint-${sprintNum}`));
-    await writeFile(resolve(docsRoot, `epics/v1.0/phase-0/sprint-${sprintNum}/sprint.html`), html);
+    await ensureDir(resolve(docsRoot, `epics/sample-epic/phase-0/sprint-${sprintNum}`));
+    await writeFile(resolve(docsRoot, `epics/sample-epic/phase-0/sprint-${sprintNum}/sprint.html`), html);
 
     const findings = await checkDocDrift({ docsRoot, repoRoot });
     const cat2 = findings.categories['2_test_commands'];
@@ -231,7 +231,7 @@ ${cmds}
 <html lang="en">
 <head><meta charset="UTF-8"><title>Sprint</title></head>
 <body>
-<article data-doc-type="sprint-plan" data-epic="v1.0" data-phase="0" data-sprint="6" data-status="planned">
+<article data-doc-type="sprint-plan" data-epic="sample-epic" data-phase="0" data-sprint="6" data-status="planned">
 <header><h1>Sprint 6</h1></header>
 <section id="execution-plan"><h2>EP</h2>
 <ol><li data-task-id="0.1"><input type="checkbox"><div><strong>Task</strong>: Run <code>pnpm --filter @caroline/missing test</code></div></li></ol>
@@ -240,8 +240,8 @@ ${cmds}
 </article>
 </body></html>`;
     const sprintNum = '6';
-    await ensureDir(resolve(docsRoot, `epics/v1.0/phase-0/sprint-${sprintNum}`));
-    await writeFile(resolve(docsRoot, `epics/v1.0/phase-0/sprint-${sprintNum}/sprint.html`), html);
+    await ensureDir(resolve(docsRoot, `epics/sample-epic/phase-0/sprint-${sprintNum}`));
+    await writeFile(resolve(docsRoot, `epics/sample-epic/phase-0/sprint-${sprintNum}/sprint.html`), html);
 
     const findings = await checkDocDrift({ docsRoot, repoRoot });
     const cat2 = findings.categories['2_test_commands'];
@@ -273,7 +273,7 @@ describe('checkDocDrift — Category 3: External Links', () => {
 <html lang="en">
 <head><meta charset="UTF-8"><title>Sprint</title></head>
 <body>
-<article data-doc-type="sprint-plan" data-epic="v1.0" data-phase="0" data-sprint="0" data-status="planned">
+<article data-doc-type="sprint-plan" data-epic="sample-epic" data-phase="0" data-sprint="0" data-status="planned">
 <header><h1>Sprint 0</h1></header>
 <section id="execution-plan"><h2>EP</h2>
 <ol><li data-task-id="0.1"><input type="checkbox"><div><strong>Task</strong>: ${linkHtml}</div></li></ol>
@@ -284,12 +284,12 @@ describe('checkDocDrift — Category 3: External Links', () => {
   }
 
   it('flags broken external link', async () => {
-    // Sprint plan is at Docs/epics/v1.0/phase-0/sprint-0/sprint.html (depth 5 inside Docs)
+    // Sprint plan is at Docs/epics/sample-epic/phase-0/sprint-0/sprint.html (depth 5 inside Docs)
     // Need 5 '../' to reach repo root, then apps/backend/src/nonexistent.ts
     const html = buildLinkSprintHtml('See <a href="../../../../../apps/backend/src/nonexistent.ts">file</a>');
     const sprintNum = '0';
-    await ensureDir(resolve(docsRoot, `epics/v1.0/phase-0/sprint-${sprintNum}`));
-    await writeFile(resolve(docsRoot, `epics/v1.0/phase-0/sprint-${sprintNum}/sprint.html`), html);
+    await ensureDir(resolve(docsRoot, `epics/sample-epic/phase-0/sprint-${sprintNum}`));
+    await writeFile(resolve(docsRoot, `epics/sample-epic/phase-0/sprint-${sprintNum}/sprint.html`), html);
 
     const findings = await checkDocDrift({ docsRoot, repoRoot });
     const cat3 = findings.categories['3_external_links'];
@@ -301,8 +301,8 @@ describe('checkDocDrift — Category 3: External Links', () => {
   it('does NOT flag valid external link', async () => {
     const html = buildLinkSprintHtml('See <a href="../../../../../apps/backend/src/exists.ts">file</a>');
     const sprintNum = '1';
-    await ensureDir(resolve(docsRoot, `epics/v1.0/phase-0/sprint-${sprintNum}`));
-    await writeFile(resolve(docsRoot, `epics/v1.0/phase-0/sprint-${sprintNum}/sprint.html`), html);
+    await ensureDir(resolve(docsRoot, `epics/sample-epic/phase-0/sprint-${sprintNum}`));
+    await writeFile(resolve(docsRoot, `epics/sample-epic/phase-0/sprint-${sprintNum}/sprint.html`), html);
 
     const findings = await checkDocDrift({ docsRoot, repoRoot });
     const cat3 = findings.categories['3_external_links'];
@@ -311,10 +311,10 @@ describe('checkDocDrift — Category 3: External Links', () => {
   });
 
   it('skips links within Docs/ tree', async () => {
-    const html = buildLinkSprintHtml('See <a href="epics/v1.0/index.html">file</a>');
+    const html = buildLinkSprintHtml('See <a href="epics/sample-epic/index.html">file</a>');
     const sprintNum = '2';
-    await ensureDir(resolve(docsRoot, `epics/v1.0/phase-0/sprint-${sprintNum}`));
-    await writeFile(resolve(docsRoot, `epics/v1.0/phase-0/sprint-${sprintNum}/sprint.html`), html);
+    await ensureDir(resolve(docsRoot, `epics/sample-epic/phase-0/sprint-${sprintNum}`));
+    await writeFile(resolve(docsRoot, `epics/sample-epic/phase-0/sprint-${sprintNum}/sprint.html`), html);
 
     const findings = await checkDocDrift({ docsRoot, repoRoot });
     const cat3 = findings.categories['3_external_links'];
@@ -325,8 +325,8 @@ describe('checkDocDrift — Category 3: External Links', () => {
   it('skips http/https links', async () => {
     const html = buildLinkSprintHtml('See <a href="https://example.com/file.ts">file</a>');
     const sprintNum = '3';
-    await ensureDir(resolve(docsRoot, `epics/v1.0/phase-0/sprint-${sprintNum}`));
-    await writeFile(resolve(docsRoot, `epics/v1.0/phase-0/sprint-${sprintNum}/sprint.html`), html);
+    await ensureDir(resolve(docsRoot, `epics/sample-epic/phase-0/sprint-${sprintNum}`));
+    await writeFile(resolve(docsRoot, `epics/sample-epic/phase-0/sprint-${sprintNum}/sprint.html`), html);
 
     const findings = await checkDocDrift({ docsRoot, repoRoot });
     const cat3 = findings.categories['3_external_links'];
@@ -346,7 +346,7 @@ describe('checkDocDrift — Output & Boundaries', () => {
 <html lang="en">
 <head><meta charset="UTF-8"><title>Sprint</title></head>
 <body>
-<article data-doc-type="sprint-plan" data-epic="v1.0" data-phase="0" data-sprint="0" data-status="planned">
+<article data-doc-type="sprint-plan" data-epic="sample-epic" data-phase="0" data-sprint="0" data-status="planned">
 <header><h1>Sprint 0</h1></header>
 <section id="execution-plan"><h2>EP</h2>
 <ol>
@@ -356,8 +356,8 @@ describe('checkDocDrift — Output & Boundaries', () => {
 <nav class="breadcrumb" aria-label="Breadcrumb"></nav>
 </article>
 </body></html>`;
-      await ensureDir(resolve(docsRoot, 'epics/v1.0/phase-0/sprint-0'));
-      await writeFile(resolve(docsRoot, 'epics/v1.0/phase-0/sprint-0/sprint.html'), html);
+      await ensureDir(resolve(docsRoot, 'epics/sample-epic/phase-0/sprint-0'));
+      await writeFile(resolve(docsRoot, 'epics/sample-epic/phase-0/sprint-0/sprint.html'), html);
 
       const { checkDocDrift } = await import('./check-doc-drift.mjs');
       const findings = await checkDocDrift({ docsRoot, repoRoot });
@@ -384,7 +384,7 @@ describe('checkDocDrift — Output & Boundaries', () => {
 <html lang="en">
 <head><meta charset="UTF-8"><title>Template Sprint</title></head>
 <body>
-<article data-doc-type="sprint-plan" data-epic="v1.0" data-phase="0" data-sprint="0">
+<article data-doc-type="sprint-plan" data-epic="sample-epic" data-phase="0" data-sprint="0">
 <header><h1>Sprint</h1></header>
 <section id="execution-plan"><h2>EP</h2>
 <ol>

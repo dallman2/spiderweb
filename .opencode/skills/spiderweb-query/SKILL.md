@@ -29,10 +29,10 @@ Reports all unchecked tasks from the Docs/ HTML tree, grouped by epic → phase 
 
 ```
 Open Tasks by Epic:
-  v1.0-local-canvas
+  local-canvas
     Phase 4
       Sprint 1: Core Foundation (3 open)
-        Task 1.1: Set up Express server [docs: epics/v1.0-local-canvas/phase-4/sprint-1-core-foundation/sprint.html]
+        Task 1.1: Set up Express server [docs: epics/local-canvas/phase-4/sprint-1-core-foundation/sprint.html]
         Task 1.2: Configure Postgres pool
         Task 1.3: Set up Redis client
 ```
