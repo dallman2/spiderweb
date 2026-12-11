@@ -153,3 +153,19 @@ describe('validateDocs: epics are named, not versioned', () => {
     expect(v.map(x => x.file).sort()).toEqual(['epics/Local_Canvas', 'epics/v1.0-local-canvas', 'epics/v2-thing']);
   });
 });
+
+describe('validateDocs: templates are not docs', () => {
+  it('skips Docs/templates/, whose placeholders would otherwise fail', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'validate-templates-'));
+    try {
+      await ensureDir(resolve(dir, 'templates'));
+      await writeFile(resolve(dir, 'templates/sprint-plan.html'),
+        MISSING_SECTION.replace('data-epic="sample-epic"', 'data-epic="EPIC_NAME"'));
+      const { violations, filesChecked } = await validateDocs({ docsRoot: dir });
+      expect(violations).toEqual([]);
+      expect(filesChecked).toBe(0);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});

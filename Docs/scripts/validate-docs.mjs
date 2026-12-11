@@ -67,8 +67,10 @@ export async function validateDocs(opts = {}) {
   } catch {}
 
   for await (const filePath of walkHtml(docsRoot)) {
-    filesChecked++;
     const relPath = relative(docsRoot, filePath);
+    // Templates are boilerplate with placeholder values and links, not docs.
+    if (relPath.startsWith('templates/')) continue;
+    filesChecked++;
     const html = await readFile(filePath, 'utf-8');
     const { document } = parseHTML(html);
 
