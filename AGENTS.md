@@ -144,9 +144,21 @@ Browse at `http://localhost:4040`.
    ```bash
    git clone <spiderweb-url> ../spiderweb
    ```
-2. Run the bootstrap script:
+2. Run the bootstrap script, choosing the agent the repo uses:
    ```bash
-   ../spiderweb/bootstrap.sh .
+   ../spiderweb/bootstrap.sh .                  # OpenCode (default)
+   ../spiderweb/bootstrap.sh --agent claude .   # Claude Code
+   ../spiderweb/bootstrap.sh --agent both .     # both
    ```
 3. This creates the full `Docs/` tree, copies scripts and templates, and creates a first epic.
+
+| `--agent` | Skills | Instructions |
+|---|---|---|
+| `opencode` (default) | `.opencode/skills/`, rule in `.opencode/rules/` | Spiderweb section appended to `AGENTS.md`, if it exists |
+| `claude` | `.claude/skills/` | Spiderweb section in `AGENTS.md` (created if missing); `CLAUDE.md` imports it with `@AGENTS.md` |
+| `both` | `.claude/skills/` only, since OpenCode reads it too; rule in `.opencode/rules/` | As `claude` |
+
+In `claude` and `both` modes the `spiderweb-bootstrap` skill is not copied: once bootstrapped, a repo owns its `Docs/` and does not depend on spiderweb.
+
+Test the bootstrap itself with `sh tests/test-bootstrap.sh`.
 4. Serve to verify: `node Docs/scripts/serve.mjs`

@@ -18,7 +18,9 @@ Your agent will clone spiderweb, run `bootstrap.sh`, and walk you through next s
 cd ~/repos
 git clone https://github.com/dallman2/spiderweb.git
 cd my-project
-../spiderweb/bootstrap.sh .
+../spiderweb/bootstrap.sh .                  # OpenCode (default)
+../spiderweb/bootstrap.sh --agent claude .   # Claude Code
+../spiderweb/bootstrap.sh --agent both .     # both
 ```
 
 Either way, bootstrap creates a complete `Docs/` tree with scripts, templates, styles, and a pre-populated first epic. Then:
@@ -44,12 +46,20 @@ node Docs/scripts/validate-docs.mjs       # check doc health
 | 2 | Copies CSS: design tokens, base styles, print styles, schema |
 | 3 | Copies all 8 standalone ESM scripts + vitest suites |
 | 4 | Copies all 8 HTML boilerplate templates |
-| 5 | Copies agent skills and rules into `.opencode/` |
+| 5 | Copies agent skills and rules for the chosen `--agent` (see below) |
 | 6 | Runs `npm install` in `Docs/scripts/` for `linkedom` dependency |
 | 7 | Auto-detects project name from `package.json` (or directory name) |
 | 8 | Creates first epic (`baseline`) with a pre-populated Sprint 0 (architecture, audit, planning tasks) |
 | 9 | Generates index pages at root, epic, and phase levels |
-| 10 | Appends a Spiderweb section to `AGENTS.md` so agents discover the docs system |
+| 10 | Adds a Spiderweb section to `AGENTS.md` so agents discover the docs system (and, for Claude Code, a `CLAUDE.md` that imports it) |
+
+| `--agent` | Skills | Instructions |
+|---|---|---|
+| `opencode` (default) | `.opencode/skills/`, rule in `.opencode/rules/` | Spiderweb section appended to `AGENTS.md`, if it exists |
+| `claude` | `.claude/skills/` | Spiderweb section in `AGENTS.md` (created if missing); `CLAUDE.md` imports it with `@AGENTS.md` |
+| `both` | `.claude/skills/` only, since OpenCode reads it too; rule in `.opencode/rules/` | As `claude` |
+
+In `claude` and `both` modes the `spiderweb-bootstrap` skill is not copied: once bootstrapped, a repo owns its `Docs/` and does not depend on spiderweb.
 
 ## Prerequisites
 
@@ -85,10 +95,9 @@ my-project/
     references/       External references
      playbooks/       Intent-based e2e test documents
      index.html       Auto-generated root index
-  .opencode/
-    skills/           Spiderweb skill files
-    rules/            Spiderweb rule file
+  .opencode/ or .claude/   Spiderweb skills and rule (depends on --agent)
   AGENTS.md           Appended with Spiderweb docs section
+  CLAUDE.md           Imports AGENTS.md (--agent claude or both)
 ```
 
 ## For Humans

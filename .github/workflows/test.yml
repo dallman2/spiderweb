@@ -21,3 +21,6 @@ jobs:
           cache-dependency-path: Docs/scripts/package-lock.json
       - run: npm ci
       - run: npm test
+      - name: Bootstrap test
+        working-directory: .
+        run: sh tests/test-bootstrap.sh

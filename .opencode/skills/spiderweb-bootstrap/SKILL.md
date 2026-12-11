@@ -44,6 +44,15 @@ Bootstraps a full Spiderweb `Docs/` tree into any project repository. This is th
    ```bash
    ../spiderweb/bootstrap.sh /path/to/target
    ```
+   Choose the agent with `--agent opencode` (default), `--agent claude` or `--agent both`. Ask the user which agents the repo uses if it isn't clear.
+
+| `--agent` | Skills | Instructions |
+|---|---|---|
+| `opencode` (default) | `.opencode/skills/`, rule in `.opencode/rules/` | Spiderweb section appended to `AGENTS.md`, if it exists |
+| `claude` | `.claude/skills/` | Spiderweb section in `AGENTS.md` (created if missing); `CLAUDE.md` imports it with `@AGENTS.md` |
+| `both` | `.claude/skills/` only, since OpenCode reads it too; rule in `.opencode/rules/` | As `claude` |
+
+In `claude` and `both` modes the `spiderweb-bootstrap` skill is not copied: once bootstrapped, a repo owns its `Docs/` and does not depend on spiderweb.
 
 3. The script outputs progress for each step and prints next steps on completion.
 

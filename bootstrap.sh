@@ -1,17 +1,40 @@
 #!/bin/sh
 # bootstrap.sh — Bootstrap a Spiderweb Docs/ tree into a target repository.
-# Usage: ./bootstrap.sh <target-repo-path>
-#        ./bootstrap.sh           (bootstraps into current directory)
+# Usage: ./bootstrap.sh [--agent opencode|claude|both] [target-repo-path]
+#        (target defaults to the current directory)
+#
+#   --agent opencode  (default) skills in .opencode/skills, rules in .opencode/rules,
+#                     a Spiderweb section appended to AGENTS.md if it exists
+#   --agent claude    skills in .claude/skills, a Spiderweb section in AGENTS.md (created if
+#                     missing), and a CLAUDE.md that imports AGENTS.md
+#   --agent both      as claude, plus .opencode/rules. Skills go only in .claude/skills,
+#                     which OpenCode also reads, so they are not listed twice.
 
 set -e
 
 SCRIPT_DIR="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
-TARGET="${1:-.}"
+AGENT=opencode
+TARGET_ARG=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --agent) AGENT="${2:-}"; shift 2 || { echo "--agent needs a value" >&2; exit 2; } ;;
+    --agent=*) AGENT="${1#--agent=}"; shift ;;
+    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
+    -*) echo "Unknown option: $1" >&2; exit 2 ;;
+    *) TARGET_ARG="$1"; shift ;;
+  esac
+done
+case "$AGENT" in
+  opencode|claude|both) ;;
+  *) echo "--agent must be opencode, claude or both (got: $AGENT)" >&2; exit 2 ;;
+esac
+TARGET="${TARGET_ARG:-.}"
 TARGET="$(CDPATH='' cd -- "$TARGET" && pwd)"
 
 echo "Spiderweb Bootstrap"
 echo "  Spiderweb: $SCRIPT_DIR"
 echo "  Target:    $TARGET"
+echo "  Agent:     $AGENT"
 echo ""
 
 # ── Validate target ────────────────────────────────────────────────
@@ -57,24 +80,44 @@ cp "$SCRIPT_DIR/Docs/scripts/tsconfig.json" "$TARGET/Docs/scripts/"
 echo "Copying templates..."
 cp "$SCRIPT_DIR/Docs/templates/"*.html "$TARGET/Docs/templates/"
 
-# ── Copy OpenCode skills and rules ──────────────────────────────────
+# ── Copy agent skills and rules ─────────────────────────────────────
 
 echo "Copying agent skills..."
-mkdir -p "$TARGET/.opencode/skills"
-mkdir -p "$TARGET/.opencode/rules"
+if [ "$AGENT" = "opencode" ]; then
+  mkdir -p "$TARGET/.opencode/skills"
+  mkdir -p "$TARGET/.opencode/rules"
 
-for skill_dir in "$SCRIPT_DIR/.opencode/skills/"*; do
-  skill_name="$(basename "$skill_dir")"
-  mkdir -p "$TARGET/.opencode/skills/$skill_name"
-  cp "$skill_dir/SKILL.md" "$TARGET/.opencode/skills/$skill_name/SKILL.md"
-done
+  for skill_dir in "$SCRIPT_DIR/.opencode/skills/"*; do
+    skill_name="$(basename "$skill_dir")"
+    mkdir -p "$TARGET/.opencode/skills/$skill_name"
+    cp "$skill_dir/SKILL.md" "$TARGET/.opencode/skills/$skill_name/SKILL.md"
+  done
 
-cp "$SCRIPT_DIR/.opencode/rules/"*.md "$TARGET/.opencode/rules/"
+  cp "$SCRIPT_DIR/.opencode/rules/"*.md "$TARGET/.opencode/rules/"
+else
+  # Claude Code reads .claude/skills, and so does OpenCode. spiderweb-bootstrap stays behind:
+  # it sets up other repos, and a bootstrapped repo does not depend on spiderweb.
+  mkdir -p "$TARGET/.claude/skills"
+  for skill_dir in "$SCRIPT_DIR/.opencode/skills/"*; do
+    skill_name="$(basename "$skill_dir")"
+    [ "$skill_name" = "spiderweb-bootstrap" ] && continue
+    mkdir -p "$TARGET/.claude/skills/$skill_name"
+    cp "$skill_dir/SKILL.md" "$TARGET/.claude/skills/$skill_name/SKILL.md"
+  done
+  if [ "$AGENT" = "both" ]; then
+    mkdir -p "$TARGET/.opencode/rules"
+    for rule in "$SCRIPT_DIR/.opencode/rules/"*.md; do
+      grep -v 'spiderweb-bootstrap' "$rule" > "$TARGET/.opencode/rules/$(basename "$rule")"
+    done
+  fi
+fi
 
 # ── Install script dependencies ─────────────────────────────────────
 
 echo "Installing script dependencies..."
-if command -v npm >/dev/null 2>&1; then
+if [ -n "${SPIDERWEB_SKIP_INSTALL:-}" ]; then
+  echo "  Skipped (SPIDERWEB_SKIP_INSTALL is set)"
+elif command -v npm >/dev/null 2>&1; then
   (cd "$TARGET/Docs/scripts" && npm install --silent) || echo "  Warning: npm install failed — scripts won't work until dependencies are installed"
   echo "  Installed dependencies"
 fi
@@ -353,25 +396,62 @@ echo "Generating index pages..."
 # ── Append to or create AGENTS.md ───────────────────────────────────
 
 AGENTS="$TARGET/AGENTS.md"
-if [ -f "$AGENTS" ]; then
-  echo "" >> "$AGENTS"
-  echo "<!-- Spiderweb section appended by bootstrap.sh -->" >> "$AGENTS"
-  echo "" >> "$AGENTS"
-  echo "## Spiderweb Docs System" >> "$AGENTS"
-  echo "" >> "$AGENTS"
-  echo "This repo uses [Spiderweb](https://github.com/dallman2/spiderweb) for HTML-based documentation. The docs tree is in \`Docs/\`. Agents can query open tasks, scaffold sprints, mark work complete, validate doc health, and detect drift between docs and code." >> "$AGENTS"
-  echo "" >> "$AGENTS"
-  echo "Key scripts:" >> "$AGENTS"
-  echo "- \`node Docs/scripts/query-open-tasks.mjs\` — list all open tasks" >> "$AGENTS"
-  echo "- \`node Docs/scripts/validate-docs.mjs\` — validate doc integrity" >> "$AGENTS"
-  echo "- \`node Docs/scripts/generate-index.mjs\` — regenerate index pages" >> "$AGENTS"
-  echo "- \`node Docs/scripts/check-doc-drift.mjs --repo-root .\` — check for doc-code drift" >> "$AGENTS"
-  echo "- \`node Docs/scripts/serve.mjs\` — serve docs on localhost:4040" >> "$AGENTS"
-  echo "" >> "$AGENTS"
-  echo "See \`AGENTS.md\` in the spiderweb repo for full documentation." >> "$AGENTS"
-  echo "  Appended Spiderweb section to $AGENTS"
+if [ "$AGENT" = "opencode" ]; then
+  if [ -f "$AGENTS" ]; then
+    echo "" >> "$AGENTS"
+    echo "<!-- Spiderweb section appended by bootstrap.sh -->" >> "$AGENTS"
+    echo "" >> "$AGENTS"
+    echo "## Spiderweb Docs System" >> "$AGENTS"
+    echo "" >> "$AGENTS"
+    echo "This repo uses [Spiderweb](https://github.com/dallman2/spiderweb) for HTML-based documentation. The docs tree is in \`Docs/\`. Agents can query open tasks, scaffold sprints, mark work complete, validate doc health, and detect drift between docs and code." >> "$AGENTS"
+    echo "" >> "$AGENTS"
+    echo "Key scripts:" >> "$AGENTS"
+    echo "- \`node Docs/scripts/query-open-tasks.mjs\` — list all open tasks" >> "$AGENTS"
+    echo "- \`node Docs/scripts/validate-docs.mjs\` — validate doc integrity" >> "$AGENTS"
+    echo "- \`node Docs/scripts/generate-index.mjs\` — regenerate index pages" >> "$AGENTS"
+    echo "- \`node Docs/scripts/check-doc-drift.mjs --repo-root .\` — check for doc-code drift" >> "$AGENTS"
+    echo "- \`node Docs/scripts/serve.mjs\` — serve docs on localhost:4040" >> "$AGENTS"
+    echo "" >> "$AGENTS"
+    echo "See \`AGENTS.md\` in the spiderweb repo for full documentation." >> "$AGENTS"
+    echo "  Appended Spiderweb section to $AGENTS"
+  else
+    echo "  Note: No AGENTS.md found in target — skip appending. Create one if you want agents to understand the docs system."
+  fi
 else
-  echo "  Note: No AGENTS.md found in target — skip appending. Create one if you want agents to understand the docs system."
+  # Self-contained: the section describes this repo's docs, not the spiderweb repo.
+  if [ ! -f "$AGENTS" ]; then
+    printf '# %s\n' "$PROJECT_NAME" > "$AGENTS"
+    echo "  Created $AGENTS"
+  fi
+  if grep -q 'Spiderweb section added by bootstrap.sh' "$AGENTS"; then
+    echo "  $AGENTS already has a Spiderweb section; left unchanged"
+  else
+    cat >> "$AGENTS" << 'AGENTSMD'
+
+<!-- Spiderweb section added by bootstrap.sh -->
+
+## Docs and planning
+
+Plans, decisions and project knowledge live in `Docs/` as HTML with `data-*` attributes, which the scripts in `Docs/scripts/` query and update. The `spiderweb` skills describe each workflow.
+
+- Open work: `node Docs/scripts/query-open-tasks.mjs`
+- After changing any doc: `node Docs/scripts/generate-index.mjs`, then `node Docs/scripts/validate-docs.mjs` until it reports no violations
+- Browse: `node Docs/scripts/serve.mjs` (http://localhost:4040)
+AGENTSMD
+    echo "  Added a Spiderweb section to $AGENTS"
+  fi
+
+  # Claude Code reads CLAUDE.md instead of AGENTS.md when both exist, so CLAUDE.md imports it.
+  CLAUDE_MD="$TARGET/CLAUDE.md"
+  if [ ! -f "$CLAUDE_MD" ]; then
+    printf '@AGENTS.md\n' > "$CLAUDE_MD"
+    echo "  Created $CLAUDE_MD (imports AGENTS.md)"
+  elif grep -qx '@AGENTS.md' "$CLAUDE_MD"; then
+    echo "  $CLAUDE_MD already imports AGENTS.md"
+  else
+    printf '\n@AGENTS.md\n' >> "$CLAUDE_MD"
+    echo "  Added an AGENTS.md import to $CLAUDE_MD"
+  fi
 fi
 
 # ── Done ─────────────────────────────────────────────────────────────
